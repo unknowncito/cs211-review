@@ -5,25 +5,23 @@
 // midterm (Exceptions through Lambda Expressions). Java Basics/Control Flow/Arrays/
 // Classes/Methods/References/Packages/Composition are intentionally skipped here -
 // see the cs211-quiz site if you want practice questions on those too.
+//
+// Every lesson's code example is a COMPLETE, self-contained, real Java program -
+// editable in the browser and actually compiled + run (via the free Wandbox API)
+// when you press Run, not just a canned "output" string.
 
 const COURSE = {
   title: "CS 211 Review: Inheritance Through Lambda Expressions",
-  subtitle:
-    "GMU CS 211 \u00b7 Fall 2026 \u00b7 Final exam concept guide - starting at Inheritance " +
-    "(already covered by the midterm) through the last post-midterm topic, Lambda Expressions. " +
-    "Each lesson explains one idea in plain English, then shows a short runnable example.",
+  subtitle: "GMU CS 211 · Fall 2026 · Final exam concept guide - starting at Inheritance (already covered by the midterm) through the last post-midterm topic, Lambda Expressions. Each lesson explains one idea in plain English, then shows a short runnable example.",
   lang: "java",
-  footer:
-    "Personal study guide built from the CS 211 Fall 2026 Canvas page, the midterm study guide, " +
-    "and Week 8-15 lecture topics. For personal study use only.",
+  footer: "Personal study guide built from the CS 211 Fall 2026 Canvas page, the midterm study guide, and Week 8-15 lecture topics. For personal study use only.",
   storageKey: "cs211-review-progress",
   units: [
 
 {
   id: "u-inheritance",
   title: "Inheritance",
-  intro: "How one class can reuse and extend another's fields and methods, and exactly which " +
-         "version of a method runs when a parent and child both define it.",
+  intro: "How one class can reuse and extend another's fields and methods, and exactly which version of a method runs when a parent and child both define it.",
   lessons: [
     {
       id: "extends-basics",
@@ -36,7 +34,7 @@ const COURSE = {
       doesn't need to redeclare them. Java only allows <strong>single inheritance</strong> for
       classes (exactly one direct parent); if you don't write <code class="ic">extends</code> at
       all, your class's implicit parent is <code class="ic">Object</code>.</p>`,
-      code: "public class Dog {\n    protected String name;\n    public Dog(String name) { this.name = name; }\n    public void makeNoise() { System.out.println(name + \" barks\"); }\n}\n\npublic class Labrador extends Dog {\n    public Labrador(String name) { super(name); }\n    // inherits makeNoise() automatically - no need to rewrite it\n}\n\nLabrador rex = new Labrador(\"Rex\");\nrex.makeNoise();",
+      code: "class Dog {\n    protected String name;\n    public Dog(String name) { this.name = name; }\n    public void makeNoise() { System.out.println(name + \" barks\"); }\n}\n\nclass Labrador extends Dog {\n    public Labrador(String name) { super(name); }\n    // inherits makeNoise() automatically - no need to rewrite it\n}\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        Labrador rex = new Labrador(\"Rex\");\n        rex.makeNoise();\n    }\n}",
       output: "Rex barks"
     },
     {
@@ -50,8 +48,8 @@ const COURSE = {
       <p><code class="ic">super</code> can also reach a field or method that the child has
       shadowed/overridden, via <code class="ic">super.fieldName</code> or
       <code class="ic">super.methodName()</code>.</p>`,
-      code: "public class Vehicle {\n    private int id;\n    public Vehicle(int id) { this.id = id; }\n}\n\npublic class Plane extends Vehicle {\n    private String callSign;\n    public Plane(int id, String callSign) {\n        super(id);           // MUST be first - initializes the Vehicle part\n        this.callSign = callSign;\n    }\n}",
-      output: "(compiles - Plane's constructor correctly initializes both the inherited Vehicle part and its own callSign field)"
+      code: "class Vehicle {\n    private int id;\n    public Vehicle(int id) { this.id = id; }\n    public int getId() { return id; }\n}\n\nclass Plane extends Vehicle {\n    private String callSign;\n    public Plane(int id, String callSign) {\n        super(id);           // MUST be first - initializes the Vehicle part\n        this.callSign = callSign;\n    }\n    public String describe() {\n        return \"Plane #\" + getId() + \" (\" + callSign + \")\";\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Plane p = new Plane(7, \"N12345\");\n        System.out.println(p.describe());\n    }\n}",
+      output: "Plane #7 (N12345)"
     },
     {
       id: "override-vs-overload",
@@ -67,8 +65,8 @@ const COURSE = {
       </ul>
       <p>If a subclass method's parameter list differs even slightly from the parent's version,
       it's a brand-new overload, NOT an override of that method.</p>`,
-      code: "public class Vehicle {\n    public void setID(int pID) { }\n    public String getName() { return \"vehicle\"; }\n}\n\npublic class Plane extends Vehicle {\n    public void setID(int pID1, int pID2) { }  // OVERLOAD (different params)\n    public void getName(String name) { }       // OVERLOAD (different params)\n    public String getName() { return \"plane\"; } // OVERRIDE (identical signature)\n}",
-      output: "(only the zero-parameter getName() above actually overrides Vehicle's getName(); the other two methods are new overloads)"
+      code: "class Vehicle {\n    public void setID(int pID) { System.out.println(\"Vehicle.setID(\" + pID + \")\"); }\n    public String getName() { return \"vehicle\"; }\n}\n\nclass Plane extends Vehicle {\n    public void setID(int pID1, int pID2) { System.out.println(\"Plane.setID overload\"); }  // OVERLOAD\n    public void getName(String name) { System.out.println(\"Plane.getName overload\"); }       // OVERLOAD\n    public String getName() { return \"plane\"; }  // OVERRIDE (identical signature to Vehicle's)\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Vehicle v = new Plane();\n        System.out.println(v.getName());   // which version runs?\n    }\n}",
+      output: "plane"
     },
     {
       id: "dynamic-dispatch-visibility",
@@ -80,8 +78,8 @@ const COURSE = {
       visible within the same package <em>and</em> to subclasses even in a different package -
       stricter than default/package-private (same package only), but looser than
       <code class="ic">private</code> (declaring class only).</p>`,
-      code: "Dog d = new Labrador(\"Rex\"); // reference type is Dog, real type is Labrador\nd.makeNoise(); // still runs LABRADOR's version, since that's the real object\n\n// even with an explicit cast back to Dog:\n((Dog) d).makeNoise(); // STILL runs Labrador's version",
-      output: "Rex barks (Labrador's version runs both times - the variable's declared type never decides this)"
+      code: "class Dog {\n    protected String name;\n    public Dog(String name) { this.name = name; }\n    public void makeNoise() { System.out.println(name + \" barks\"); }\n}\n\nclass Labrador extends Dog {\n    public Labrador(String name) { super(name); }\n    public void makeNoise() { System.out.println(name + \" (Labrador) says Woof!\"); }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Dog d = new Labrador(\"Rex\"); // reference type is Dog, real type is Labrador\n        d.makeNoise(); // still runs LABRADOR's version, since that's the real object\n\n        // even with an explicit cast back to Dog:\n        ((Dog) d).makeNoise(); // STILL runs Labrador's version\n    }\n}",
+      output: "Rex (Labrador) says Woof!\nRex (Labrador) says Woof!"
     }
   ],
   quiz: [
@@ -124,14 +122,24 @@ const COURSE = {
     {
       stem: "How many classes can a single Java class directly extend?",
       code: null,
-      options: ["As many as you want", "Exactly one (single inheritance); Object is the implicit parent if none is specified", "Exactly two", "Zero, always"],
+      options: [
+        "As many as you want",
+        "Exactly one (single inheritance); Object is the implicit parent if none is specified",
+        "Exactly two",
+        "Zero, always"
+      ],
       correct: 1,
       rationale: "Java only allows single inheritance for classes. If you don't write `extends`, your class's parent is automatically Object. Multiple-inheritance-like behavior must come from implementing multiple interfaces instead."
     },
     {
       stem: "Which visibility level can be seen by a SUBCLASS that lives in a DIFFERENT package than its parent?",
       code: null,
-      options: ["private", "default (package-private)", "protected", "None of the above"],
+      options: [
+        "private",
+        "default (package-private)",
+        "protected",
+        "None of the above"
+      ],
       correct: 2,
       rationale: "protected is visible within the same package AND to subclasses outside the package. private is never visible outside its own class; default (no modifier) is only visible within the same package, even to subclasses."
     },
@@ -153,8 +161,7 @@ const COURSE = {
 {
   id: "u-abstract",
   title: "Abstract Classes",
-  intro: "A way to define a shared blueprint that's intentionally incomplete - forcing every " +
-         "concrete subclass to fill in the missing pieces itself.",
+  intro: "A way to define a shared blueprint that's intentionally incomplete - forcing every concrete subclass to fill in the missing pieces itself.",
   lessons: [
     {
       id: "what-is-abstract",
@@ -166,8 +173,8 @@ const COURSE = {
       <p>Why would you want a class you can't even create? Abstract classes exist purely to be
       <em>extended</em> - they capture shared fields/methods for a family of related subclasses,
       while leaving some behavior undefined on purpose (see the next lesson).</p>`,
-      code: "public abstract class Shape {\n    protected String color;\n    public Shape(String color) { this.color = color; }\n}\n\n// Shape shape = new Shape(\"red\"); // \u274c compile error: Shape is abstract\nShape circle = new Circle(\"red\");  // \u2705 fine - Circle is a concrete subclass",
-      output: "(the commented line fails to compile; only a concrete subclass of Shape can actually be constructed)"
+      code: "abstract class Shape {\n    protected String color;\n    public Shape(String color) { this.color = color; }\n}\n\nclass Circle extends Shape {\n    public Circle(String color) { super(color); }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        // Shape shape = new Shape(\"red\"); // compile error if uncommented: Shape is abstract\n        Shape circle = new Circle(\"red\");  // fine - Circle is a concrete subclass\n        System.out.println(\"Created a \" + circle.color + \" shape\");\n    }\n}",
+      output: "Created a red shape"
     },
     {
       id: "abstract-methods",
@@ -177,8 +184,8 @@ const COURSE = {
       must implement this method, but I'm not saying how."</p>
       <p>Abstract methods can only exist inside an abstract class (it wouldn't make sense for a
       concrete, instantiable class to have an unfinished method).</p>`,
-      code: "public abstract class Shape {\n    protected String color;\n    public Shape(String color) { this.color = color; }\n\n    public abstract double area();   // no body - just a signature\n}",
-      output: "(area() has no implementation here - every subclass of Shape must supply its own)"
+      code: "abstract class Shape {\n    protected String color;\n    public Shape(String color) { this.color = color; }\n\n    public abstract double area();   // no body - just a signature\n}\n\nclass Square extends Shape {\n    private double side;\n    public Square(String color, double side) {\n        super(color);\n        this.side = side;\n    }\n    public double area() { return side * side; } // every subclass MUST supply this\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Shape s = new Square(\"blue\", 4.0);\n        System.out.println(s.area());\n    }\n}",
+      output: "16.0"
     },
     {
       id: "becoming-concrete",
@@ -191,7 +198,7 @@ const COURSE = {
       <p>Two related keywords worth knowing: a <code class="ic">final</code> class can never be
       extended at all, and a <code class="ic">final</code> method can never be overridden by any
       subclass.</p>`,
-      code: "public class Circle extends Shape {\n    private double radius;\n    public Circle(String color, double radius) {\n        super(color);\n        this.radius = radius;\n    }\n\n    public double area() {                 // implements the abstract method\n        return Math.PI * radius * radius;\n    }\n}\n\nCircle c = new Circle(\"red\", 2.0);\nSystem.out.println(c.area());",
+      code: "abstract class Shape {\n    protected String color;\n    public Shape(String color) { this.color = color; }\n    public abstract double area();\n}\n\nclass Circle extends Shape {\n    private double radius;\n    public Circle(String color, double radius) {\n        super(color);\n        this.radius = radius;\n    }\n\n    public double area() {                 // implements the abstract method\n        return Math.PI * radius * radius;\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Circle c = new Circle(\"red\", 2.0);\n        System.out.println(c.area());\n    }\n}",
       output: "12.566370614359172"
     }
   ],
@@ -238,8 +245,7 @@ const COURSE = {
 {
   id: "u-interfaces",
   title: "Interfaces",
-  intro: "Java's controlled answer to multiple inheritance: a pure contract of behavior that " +
-         "any class, anywhere in the hierarchy, can agree to implement.",
+  intro: "Java's controlled answer to multiple inheritance: a pure contract of behavior that any class, anywhere in the hierarchy, can agree to implement.",
   lessons: [
     {
       id: "what-is-interface",
@@ -250,8 +256,8 @@ const COURSE = {
       "what you must be able to do," not "how," and not any stored state.</p>
       <p>A class <strong>"signs the contract"</strong> with the <code class="ic">implements</code>
       keyword.</p>`,
-      code: "public interface Sellable {\n    double getPrice();\n    String getDescription();\n}\n\npublic class Car implements Sellable {\n    private double price;\n    public double getPrice() { return price; }\n    public String getDescription() { return \"A car\"; }\n}",
-      output: "(Car now satisfies the Sellable contract by providing real bodies for both methods)"
+      code: "interface Sellable {\n    double getPrice();\n    String getDescription();\n}\n\nclass Car implements Sellable {\n    private double price;\n    public Car(double price) { this.price = price; }\n    public double getPrice() { return price; }\n    public String getDescription() { return \"A car\"; }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Sellable item = new Car(18500.0);\n        System.out.println(item.getDescription() + \": $\" + item.getPrice());\n    }\n}",
+      output: "A car: $18500.0"
     },
     {
       id: "fulfilling-contract",
@@ -261,8 +267,8 @@ const COURSE = {
       choices: provide the missing method(s), or declare itself <code class="ic">abstract</code> so
       a further subclass can finish the job later. Leaving a method unimplemented in a
       non-abstract class is a compile error.</p>`,
-      code: "public interface Sellable {\n    double getPrice();\n    String getDescription();\n}\n\n// \u274c Does not compile: missing getDescription()\npublic class Bike implements Sellable {\n    public double getPrice() { return 199.99; }\n}",
-      output: "(compile error - Bike must either add getDescription(), or be declared `abstract class Bike`)"
+      code: "interface Sellable {\n    double getPrice();\n    String getDescription();\n}\n\nclass Bike implements Sellable {\n    public double getPrice() { return 199.99; }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Sellable b = new Bike();\n        System.out.println(b.getPrice());\n    }\n}",
+      output: "Compile error - Bike must either add getDescription(), or be declared `abstract class Bike`"
     },
     {
       id: "standard-interfaces",
@@ -277,8 +283,8 @@ const COURSE = {
       </ul>
       <p>Interfaces can also <code class="ic">extend</code> other interfaces (even more than one at
       once), building up a richer combined set of required methods.</p>`,
-      code: "public class Employee implements Comparable<Employee> {\n    private double salary;\n    public Employee(double salary) { this.salary = salary; }\n\n    public int compareTo(Employee other) {\n        return Double.compare(this.salary, other.salary);\n    }\n}\n\n// now Employee objects can be sorted automatically:\n// Collections.sort(employeeList);",
-      output: "(Employee objects can now be passed to Collections.sort/Arrays.sort and will sort by salary)"
+      code: "import java.util.*;\n\nclass Employee implements Comparable<Employee> {\n    private String name;\n    private double salary;\n    public Employee(String name, double salary) { this.name = name; this.salary = salary; }\n\n    public int compareTo(Employee other) {\n        return Double.compare(this.salary, other.salary);\n    }\n    public String toString() { return name + \"($\" + salary + \")\"; }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        List<Employee> staff = new ArrayList<>(List.of(\n            new Employee(\"Mo\", 72000),\n            new Employee(\"Ana\", 58000),\n            new Employee(\"Lee\", 91000)\n        ));\n        Collections.sort(staff);   // uses Employee's compareTo automatically\n        System.out.println(staff);\n    }\n}",
+      output: "[Ana($58000.0), Mo($72000.0), Lee($91000.0)]"
     }
   ],
   quiz: [
@@ -309,14 +315,24 @@ const COURSE = {
     {
       stem: "Which standard Java interface provides just the compareTo(Object o) method, useful for sorting?",
       code: null,
-      options: ["Iterator", "Serializable", "Comparable", "Runnable"],
+      options: [
+        "Iterator",
+        "Serializable",
+        "Comparable",
+        "Runnable"
+      ],
       correct: 2,
       rationale: "Comparable<T> defines compareTo(T o), letting objects define a natural ordering so they can be sorted (e.g. with Collections.sort or Arrays.sort)."
     },
     {
       stem: "Can an interface extend another interface?",
       code: null,
-      options: ["No, never", "Yes - interfaces can extend other interfaces", "Only if both have zero methods", "Only abstract classes can do that"],
+      options: [
+        "No, never",
+        "Yes - interfaces can extend other interfaces",
+        "Only if both have zero methods",
+        "Only abstract classes can do that"
+      ],
       correct: 1,
       rationale: "Interfaces can extend (even multiple) other interfaces, building up richer sets of required methods."
     }
@@ -326,8 +342,7 @@ const COURSE = {
 {
   id: "u-static",
   title: "Static (Bonus)",
-  intro: "Your professor noted this wasn't tested on the midterm, but it may well show up on a " +
-         "cumulative final - the static keyword means \"one shared copy for the whole class,\" not \"unchanging.\"",
+  intro: "Your professor noted this wasn't tested on the midterm, but it may well show up on a cumulative final - the static keyword means \"one shared copy for the whole class,\" not \"unchanging.\"",
   lessons: [
     {
       id: "static-fields",
@@ -339,7 +354,7 @@ const COURSE = {
       that's what <code class="ic">final</code> is for. A static field is accessed as
       <code class="ic">ClassName.fieldName</code> from outside the class (or just
       <code class="ic">fieldName</code> from inside it).</p>`,
-      code: "public class Counter {\n    static int totalCreated = 0;   // ONE copy, shared by every Counter\n    public Counter() { totalCreated++; }\n}\n\nnew Counter();\nnew Counter();\nnew Counter();\nSystem.out.println(Counter.totalCreated);",
+      code: "class Counter {\n    static int totalCreated = 0;   // ONE copy, shared by every Counter\n    public Counter() { totalCreated++; }\n}\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        new Counter();\n        new Counter();\n        new Counter();\n        System.out.println(Counter.totalCreated);\n    }\n}",
       output: "3"
     },
     {
@@ -350,7 +365,7 @@ const COURSE = {
       <strong>cannot directly use any instance (non-static) variable</strong> - there's no specific
       object's copy for it to refer to, since the method might run with zero objects in existence
       at all.</p>`,
-      code: "public class MathHelper {\n    public static int square(int n) {\n        return n * n;\n    }\n}\n\n// no object needed at all:\nint result = MathHelper.square(5);\nSystem.out.println(result);",
+      code: "class MathHelper {\n    public static int square(int n) {\n        return n * n;\n    }\n}\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        int result = MathHelper.square(5);\n        System.out.println(result);\n    }\n}",
       output: "25"
     },
     {
@@ -361,7 +376,7 @@ const COURSE = {
       hasn't created any object of your class yet when the program first starts up. Since
       <code class="ic">main</code> must be callable before any object exists, it (and any "helper"
       method it calls directly without an object) has to be static too.</p>`,
-      code: "public class Program {\n    public static void main(String[] args) {\n        // the JVM calls THIS before any Program object has ever been created\n        System.out.println(\"Starting...\");\n    }\n}",
+      code: "class Program {\n    public static void main(String[] args) {\n        // the JVM calls THIS before any Program object has ever been created\n        System.out.println(\"Starting...\");\n    }\n}",
       output: "Starting..."
     }
   ],
@@ -408,8 +423,7 @@ const COURSE = {
 {
   id: "u-enums",
   title: "Enums (Bonus)",
-  intro: "Another topic flagged as not-on-the-midterm but worth knowing cold for a cumulative " +
-         "final: a clean way to represent a fixed, finite set of named values as its own type.",
+  intro: "Another topic flagged as not-on-the-midterm but worth knowing cold for a cumulative final: a clean way to represent a fixed, finite set of named values as its own type.",
   lessons: [
     {
       id: "what-is-enum",
@@ -418,7 +432,7 @@ const COURSE = {
       <strong>finite, named set of values</strong> - nothing else can ever be an instance of that
       type. A useful mental model: an enum behaves like a class with private constructors and a
       fixed list of pre-built, static-field-like values declared right up front.</p>`,
-      code: "public enum TrafficLight {\n    RED, AMBER, GREEN\n}\n\nTrafficLight light = TrafficLight.RED;\nSystem.out.println(light);",
+      code: "enum TrafficLight {\n    RED, AMBER, GREEN\n}\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        TrafficLight light = TrafficLight.RED;\n        System.out.println(light);\n    }\n}",
       output: "RED"
     },
     {
@@ -429,7 +443,7 @@ const COURSE = {
       constructor, just without <code class="ic">new</code>. That constructor must be
       <code class="ic">private</code> or package-default: no outside code is ever allowed to create
       additional values beyond the fixed list.</p>`,
-      code: "public enum Price {\n    SMALL(10), MEDIUM(15), LARGE(20);\n\n    private int amount;\n    Price(int amount) { this.amount = amount; }\n    public int getAmount() { return amount; }\n}\n\nPrice p = Price.MEDIUM;\nSystem.out.println(p.getAmount());",
+      code: "enum Price {\n    SMALL(10), MEDIUM(15), LARGE(20);\n\n    private int amount;\n    Price(int amount) { this.amount = amount; }\n    public int getAmount() { return amount; }\n}\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        Price p = Price.MEDIUM;\n        System.out.println(p.getAmount());\n    }\n}",
       output: "15"
     },
     {
@@ -439,7 +453,7 @@ const COURSE = {
       returns an array of all its constants, in declaration order - perfect for a for-each loop.
       Inside a <code class="ic">switch</code>, you write just the bare value name (not
       <code class="ic">EnumName.VALUE</code>).</p>`,
-      code: "public enum Grade { A, B, C, D, F }\n\nfor (Grade g : Grade.values()) {\n    System.out.println(g);\n}",
+      code: "enum Grade { A, B, C, D, F }\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        for (Grade g : Grade.values()) {\n            System.out.println(g);\n        }\n    }\n}",
       output: "A\nB\nC\nD\nF"
     }
   ],
@@ -486,8 +500,7 @@ const COURSE = {
 {
   id: "u-exceptions",
   title: "Exceptions and Error Handling",
-  intro: "The first genuinely new post-midterm topic: a structured way to detect, report, and " +
-         "recover from things going wrong at run time, instead of letting the program crash.",
+  intro: "The first genuinely new post-midterm topic: a structured way to detect, report, and recover from things going wrong at run time, instead of letting the program crash.",
   lessons: [
     {
       id: "exception-hierarchy",
@@ -505,8 +518,7 @@ const COURSE = {
         <li><strong>Unchecked exceptions</strong> (RuntimeException and its subclasses, like
         <code class="ic">NullPointerException</code>) - never compiler-enforced; you may catch them,
         but nothing requires it.</li>
-      </ul>`,
-      code: null
+      </ul>`
     },
     {
       id: "try-catch-matching",
@@ -517,7 +529,7 @@ const COURSE = {
       top-to-bottom. That means a broader catch (like plain <code class="ic">Exception</code>)
       placed <em>before</em> a more specific one makes that later, more specific catch
       <strong>unreachable</strong> - a compile error.</p>`,
-      code: "try {\n    int[] arr = {1, 2, 3};\n    System.out.println(arr[5]);\n} catch (NullPointerException e) {\n    System.out.println(\"NPE\");\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(\"AIOOBE\");\n}",
+      code: "class Main {\n    public static void main(String[] args) throws Exception {\n        try {\n            int[] arr = {1, 2, 3};\n            System.out.println(arr[5]);\n        } catch (NullPointerException e) {\n            System.out.println(\"NPE\");\n        } catch (ArrayIndexOutOfBoundsException e) {\n            System.out.println(\"AIOOBE\");\n        }\n    }\n}",
       output: "AIOOBE"
     },
     {
@@ -530,7 +542,7 @@ const COURSE = {
       <p>Specifically: if a <code class="ic">try</code> block hits <code class="ic">return 1;</code>,
       Java still runs <code class="ic">finally</code> BEFORE the method actually hands back that
       value to the caller.</p>`,
-      code: "public static int test() {\n    try {\n        return 1;\n    } finally {\n        System.out.println(\"finally ran\");\n    }\n}\n\nSystem.out.println(test());",
+      code: "class Main {\n    public static int test() {\n        try {\n            return 1;\n        } finally {\n            System.out.println(\"finally ran\");\n        }\n    }\n\n    public static void main(String[] args) throws Exception {\n        System.out.println(test());\n    }\n}",
       output: "finally ran\n1"
     },
     {
@@ -544,8 +556,8 @@ const COURSE = {
         this method <strong>might propagate</strong> a checked exception up to its caller, e.g.
         <code class="ic">void readFile() throws IOException { ... }</code></li>
       </ul>`,
-      code: "public void withdraw(double amount) throws InsufficientFundsException {\n    if (amount > balance) {\n        throw new InsufficientFundsException(\"Not enough funds\");\n    }\n    balance -= amount;\n}",
-      output: "(throws in the signature WARNS callers this can happen; throw is what actually makes it happen)"
+      code: "class InsufficientFundsException extends Exception {\n    public InsufficientFundsException(String message) { super(message); }\n}\n\nclass Main {\n    static double balance = 100.0;\n\n    public static void withdraw(double amount) throws InsufficientFundsException {\n        if (amount > balance) {\n            throw new InsufficientFundsException(\"Not enough funds\");\n        }\n        balance -= amount;\n    }\n\n    public static void main(String[] args) {\n        try {\n            withdraw(250.0);\n        } catch (InsufficientFundsException e) {\n            System.out.println(\"Caught: \" + e.getMessage());\n        }\n    }\n}",
+      output: "Caught: Not enough funds"
     },
     {
       id: "custom-exceptions",
@@ -556,76 +568,112 @@ const COURSE = {
       <code class="ic">super(message)</code>. This lets your error messages be specific and
       meaningful to your own program's domain, instead of relying only on Java's built-in
       exception types.</p>`,
-      code: "public class InsufficientFundsException extends Exception {\n    public InsufficientFundsException(String message) {\n        super(message);\n    }\n}",
-      output: "(a brand-new, fully usable checked exception type - ready to `throw new InsufficientFundsException(...)`)"
+      code: "class InsufficientFundsException extends Exception {\n    public InsufficientFundsException(String message) {\n        super(message);\n    }\n}\n\nclass Main {\n    static double balance = 50.0;\n    static void withdraw(double amount) throws InsufficientFundsException {\n        if (amount > balance) {\n            throw new InsufficientFundsException(\"Not enough funds\");\n        }\n        balance -= amount;\n    }\n\n    public static void main(String[] args) {\n        try {\n            withdraw(200.0);\n        } catch (InsufficientFundsException e) {\n            System.out.println(\"Caught: \" + e.getMessage());\n        }\n    }\n}",
+      output: "Caught: Not enough funds"
     }
   ],
   quiz: [
     {
       stem: "What is the output of the code below?",
       code: "try {\n    int[] arr = {1, 2, 3};\n    System.out.println(arr[5]);\n} catch (NullPointerException e) {\n    System.out.println(\"NPE\");\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(\"AIOOBE\");\n}",
-      options: ["NPE", "AIOOBE", "Compile error: catch blocks in the wrong order", "5", "Nothing is printed"],
+      options: [
+        "NPE",
+        "AIOOBE",
+        "Compile error: catch blocks in the wrong order",
+        "5",
+        "Nothing is printed"
+      ],
       correct: 1,
       rationale: "arr[5] throws ArrayIndexOutOfBoundsException, which matches the second catch block; NullPointerException and ArrayIndexOutOfBoundsException are unrelated sibling types, so order here is fine."
     },
     {
       stem: "Which best describes a *checked* exception in Java?",
       code: null,
-      options: ["A RuntimeException subclass, checked automatically by the JVM.",
-                 "An exception the compiler forces you to either catch or declare with `throws`.",
-                 "An exception that can only occur inside a try block.", "Any exception whose name ends in \"Exception\".",
-                 "An exception the compiler checks for, but then ignores."],
+      options: [
+        "A RuntimeException subclass, checked automatically by the JVM.",
+        "An exception the compiler forces you to either catch or declare with `throws`.",
+        "An exception that can only occur inside a try block.",
+        "Any exception whose name ends in \"Exception\".",
+        "An exception the compiler checks for, but then ignores."
+      ],
       correct: 1,
       rationale: "Checked exceptions (like IOException) are enforced at compile time - you must handle or declare them."
     },
     {
       stem: "What is printed, and in what order, when `test()` is called as `System.out.println(test());`?",
       code: "public static int test() {\n    try {\n        return 1;\n    } finally {\n        System.out.println(\"finally ran\");\n    }\n}",
-      options: ["Nothing is printed; it returns 1.", "\"finally ran\" is printed, then 1 is printed.",
-                 "1 is printed, then \"finally ran\" is printed.", "Compile error: cannot have finally after return.",
-                 "\"finally ran\" is printed, and the method never actually returns."],
+      options: [
+        "Nothing is printed; it returns 1.",
+        "\"finally ran\" is printed, then 1 is printed.",
+        "1 is printed, then \"finally ran\" is printed.",
+        "Compile error: cannot have finally after return.",
+        "\"finally ran\" is printed, and the method never actually returns."
+      ],
       correct: 1,
       rationale: "`finally` always runs before the method truly returns its value - even though `return 1;` already executed - so the message prints first, then `println` prints the returned 1."
     },
     {
       stem: "Which exception type must a method either catch or declare with `throws` in its signature?",
       code: null,
-      options: ["RuntimeException and its subclasses.", "Error and its subclasses.", "Checked exceptions (e.g. IOException).",
-                 "NullPointerException specifically.", "None - Java never requires this."],
+      options: [
+        "RuntimeException and its subclasses.",
+        "Error and its subclasses.",
+        "Checked exceptions (e.g. IOException).",
+        "NullPointerException specifically.",
+        "None - Java never requires this."
+      ],
       correct: 2,
       rationale: "Only checked exceptions are enforced by the compiler this way; unchecked (RuntimeException) and Error are not."
     },
     {
       stem: "To actually signal this error from a `withdraw` method, which line would you add inside it?",
       code: "public class InsufficientFundsException extends Exception {\n    public InsufficientFundsException(String message) {\n        super(message);\n    }\n}",
-      options: ["catch (InsufficientFundsException e) { }", "throw new InsufficientFundsException(\"Not enough funds\");",
-                 "throws InsufficientFundsException;", "new InsufficientFundsException();", "InsufficientFundsException();"],
+      options: [
+        "catch (InsufficientFundsException e) { }",
+        "throw new InsufficientFundsException(\"Not enough funds\");",
+        "throws InsufficientFundsException;",
+        "new InsufficientFundsException();",
+        "InsufficientFundsException();"
+      ],
       correct: 1,
       rationale: "`throw` (not `throws`) actually raises the exception, and you must construct an instance of it with `new`."
     },
     {
       stem: "A method that can raise a checked exception but does not catch it must include which clause in its signature?",
       code: null,
-      options: ["catches IOException", "throw IOException", "throws IOException", "@throws IOException",
-                 "exception IOException"],
+      options: [
+        "catches IOException",
+        "throw IOException",
+        "throws IOException",
+        "@throws IOException",
+        "exception IOException"
+      ],
       correct: 2,
       rationale: "`throws IOException` in the method signature tells callers this method might propagate that checked exception."
     },
     {
       stem: "What is wrong with the code below?",
       code: "try {\n    ...\n} catch (Exception e) {\n    System.out.println(\"general\");\n} catch (ArithmeticException e) {\n    System.out.println(\"arithmetic\");\n}",
-      options: ["Nothing; it compiles and runs fine.", "Compile error: the ArithmeticException catch is unreachable, " +
-                 "since Exception already catches everything.", "Runtime error: both catch blocks always run.",
-                 "Compile error: Exception cannot be caught.", "It will always print \"arithmetic\" first."],
+      options: [
+        "Nothing; it compiles and runs fine.",
+        "Compile error: the ArithmeticException catch is unreachable, since Exception already catches everything.",
+        "Runtime error: both catch blocks always run.",
+        "Compile error: Exception cannot be caught.",
+        "It will always print \"arithmetic\" first."
+      ],
       correct: 1,
       rationale: "catch blocks are checked top-to-bottom; once the broader `Exception` is listed first, the more specific `ArithmeticException` below it can never be reached - a compile error."
     },
     {
       stem: "What is the output of the code below?",
       code: "try {\n    System.out.println(\"A\");\n    throw new RuntimeException(\"boom\");\n} catch (RuntimeException e) {\n    System.out.println(\"B: \" + e.getMessage());\n} finally {\n    System.out.println(\"C\");\n}",
-      options: ["A", "A B: boom", "A, then \"B: boom\", then C (one per line)",
-                 "A, then C (finally skips because an exception was thrown)",
-                 "Nothing - an uncaught exception crashes before any printing"],
+      options: [
+        "A",
+        "A B: boom",
+        "A, then \"B: boom\", then C (one per line)",
+        "A, then C (finally skips because an exception was thrown)",
+        "Nothing - an uncaught exception crashes before any printing"
+      ],
       correct: 2,
       rationale: "The try block prints A, then throws; the catch block handles it and prints B: boom; finally *always* runs afterward and prints C."
     }
@@ -635,8 +683,7 @@ const COURSE = {
 {
   id: "u-generics",
   title: "Generics",
-  intro: "How to write one class or method that works with ANY type, safely, without giving up " +
-         "compile-time type checking or resorting to casts everywhere.",
+  intro: "How to write one class or method that works with ANY type, safely, without giving up compile-time type checking or resorting to casts everywhere.",
   lessons: [
     {
       id: "generic-classes",
@@ -645,7 +692,7 @@ const COURSE = {
       (conventionally a single capital letter like <code class="ic">T</code>) in angle brackets
       right after the class name. Wherever <code class="ic">T</code> appears in the class body, it
       stands in for whatever real type is supplied when the class is actually used.</p>`,
-      code: "public class Box<T> {\n    private T item;\n    public void set(T item) { this.item = item; }\n    public T get() { return item; }\n}\n\nBox<String> b = new Box<>();\nb.set(\"hello\");\nString s = b.get(); // no cast needed - the compiler already knows it's a String",
+      code: "class Box<T> {\n    private T item;\n    public void set(T item) { this.item = item; }\n    public T get() { return item; }\n}\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        Box<String> b = new Box<>();\n        b.set(\"hello\");\n        String s = b.get(); // no cast needed - the compiler already knows it's a String\n    }\n}",
       output: "(b.get() has compile-time type String - no cast needed, and passing an Integer would be a compile error)"
     },
     {
@@ -653,7 +700,7 @@ const COURSE = {
       heading: "Generic methods",
       html: `<p>A single method (even in a non-generic class) can declare its own type parameter,
       written in angle brackets <strong>immediately before the return type</strong>.</p>`,
-      code: "public static <T> void printArray(T[] arr) {\n    for (T item : arr) {\n        System.out.println(item);\n    }\n}\n\nInteger[] nums = {1, 2, 3};\nprintArray(nums);",
+      code: "class Main {\n    public static <T> void printArray(T[] arr) {\n        for (T item : arr) {\n            System.out.println(item);\n        }\n    }\n\n    public static void main(String[] args) throws Exception {\n        Integer[] nums = {1, 2, 3};\n        printArray(nums);\n    }\n}",
       output: "1\n2\n3"
     },
     {
@@ -664,7 +711,7 @@ const COURSE = {
       <code class="ic">T</code> to only types that extend a given class or interface, written with
       <code class="ic">extends</code> - even when bounding to an interface, Java always uses the
       keyword <code class="ic">extends</code>, never <code class="ic">implements</code>.</p>`,
-      code: "public class NumberBox<T extends Number> {\n    private T value;\n    public NumberBox(T value) { this.value = value; }\n    public double doubleValue() { return value.doubleValue(); }\n}\n\nNumberBox<Integer> nb = new NumberBox<>(5); // OK - Integer extends Number\n// NumberBox<String> bad = new NumberBox<>(\"5\"); // \u274c compile error - String is not a Number",
+      code: "class NumberBox<T extends Number> {\n    private T value;\n    public NumberBox(T value) { this.value = value; }\n    public double doubleValue() { return value.doubleValue(); }\n}\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        NumberBox<Integer> nb = new NumberBox<>(5); // OK - Integer extends Number\n        // NumberBox<String> bad = new NumberBox<>(\"5\"); // ❌ compile error - String is not a Number\n    }\n}",
       output: "(only Number subclasses like Integer, Double, etc. are allowed as T here)"
     },
     {
@@ -673,7 +720,7 @@ const COURSE = {
       html: `<p><code class="ic">List&lt;?&gt;</code> means "a list of SOME unknown type" and can
       accept a list of literally any element type - handy for a method that only needs to
       <em>read</em> from the list (e.g. print its size) without caring what it contains.</p>`,
-      code: "public static void printSize(List<?> list) {\n    System.out.println(list.size());\n}\n\nprintSize(List.of(\"a\", \"b\"));\nprintSize(List.of(1, 2, 3));",
+      code: "import java.util.*;\n\nclass Main {\n    public static void printSize(List<?> list) {\n        System.out.println(list.size());\n    }\n\n    public static void main(String[] args) throws Exception {\n        printSize(List.of(\"a\", \"b\"));\n        printSize(List.of(1, 2, 3));\n    }\n}",
       output: "2\n3"
     },
     {
@@ -688,74 +735,111 @@ const COURSE = {
         <li>You cannot write <code class="ic">instanceof List&lt;String&gt;</code> - only
         <code class="ic">instanceof List&lt;?&gt;</code> or plain <code class="ic">instanceof List</code>
         are legal, since the JVM can only confirm "this is some kind of List," not what it holds.</li>
-      </ul>`,
-      code: null
+      </ul>`
     }
   ],
   quiz: [
     {
       stem: "Which generic class declaration is syntactically correct for a simple container holding one item of any type?",
       code: null,
-      options: ["public class Box<T> { private T item; }", "public class Box<type> { private type item; }",
-                 "public class Box(T) { private T item; }", "public class Box<T extends> { private T item; }",
-                 "public class Box { private <T> item; }"],
+      options: [
+        "public class Box<T> { private T item; }",
+        "public class Box<type> { private type item; }",
+        "public class Box(T) { private T item; }",
+        "public class Box<T extends> { private T item; }",
+        "public class Box { private <T> item; }"
+      ],
       correct: 0,
       rationale: "A type parameter is declared in angle brackets right after the class name: `class Box<T>`."
     },
     {
       stem: "Given `Box<String> b = new Box<>();`, what is the compile-time type of `b.getItem()` if `getItem()` returns `T`?",
       code: null,
-      options: ["Object", "String", "T", "Box", "Compile error"],
+      options: [
+        "Object",
+        "String",
+        "T",
+        "Box",
+        "Compile error"
+      ],
       correct: 1,
       rationale: "For this specific instance, T is bound to String, so the compiler treats getItem()'s return type as String."
     },
     {
       stem: "Which declaration restricts `T` to only types that implement `Comparable<T>` (so you can call `compareTo`)?",
       code: null,
-      options: ["<T implements Comparable<T>>", "<T extends Comparable<T>>", "<T: Comparable<T>>",
-                 "<Comparable<T> T>", "<T super Comparable<T>>"],
+      options: [
+        "<T implements Comparable<T>>",
+        "<T extends Comparable<T>>",
+        "<T: Comparable<T>>",
+        "<Comparable<T> T>",
+        "<T super Comparable<T>>"
+      ],
       correct: 1,
       rationale: "Java always uses the keyword `extends` to bound a type parameter, even when bounding to an interface."
     },
     {
       stem: "Where does a generic method declare its own type parameter?",
       code: "public static <T> void printArray(T[] arr) {\n    for (T item : arr) {\n        System.out.println(item);\n    }\n}",
-      options: ["After the method name, in parentheses.", "Right before the return type, in angle brackets.",
-                 "It can't - only classes can be generic.", "In the throws clause.", "As the first parameter."],
+      options: [
+        "After the method name, in parentheses.",
+        "Right before the return type, in angle brackets.",
+        "It can't - only classes can be generic.",
+        "In the throws clause.",
+        "As the first parameter."
+      ],
       correct: 1,
       rationale: "A generic method's own `<T>` appears immediately before its return type: `static <T> void printArray(...)`."
     },
     {
       stem: "What happens if you try to write `new T[10]` inside a generic class `Box<T>`?",
       code: null,
-      options: ["It works exactly like `new Object[10]`.", "Compile error - you cannot instantiate a generic array type directly.",
-                 "It creates an array of Integers by default.", "It only works if T extends Number.",
-                 "It throws a runtime ClassCastException."],
+      options: [
+        "It works exactly like `new Object[10]`.",
+        "Compile error - you cannot instantiate a generic array type directly.",
+        "It creates an array of Integers by default.",
+        "It only works if T extends Number.",
+        "It throws a runtime ClassCastException."
+      ],
       correct: 1,
       rationale: "Due to type erasure, the JVM doesn't know what T is at runtime, so `new T[...]` is disallowed by the compiler."
     },
     {
       stem: "Which parameter type accepts a List of ANY type (List<String>, List<Integer>, etc.) when you only need to read from it?",
       code: null,
-      options: ["List<T>", "List<Object>", "List<?>", "List<Any>", "List<*>"],
+      options: [
+        "List<T>",
+        "List<Object>",
+        "List<?>",
+        "List<Any>",
+        "List<*>"
+      ],
       correct: 2,
       rationale: "The wildcard `List<?>` means \"a list of some unknown type\" and can accept a list of any element type."
     },
     {
       stem: "Why can't you write `if (obj instanceof List<String>)` in Java?",
       code: null,
-      options: ["Syntax error - instanceof only works on classes, not interfaces.",
-                 "Due to type erasure, generic type info isn't available at runtime, so you can only check `instanceof List<?>` or `instanceof List`.",
-                 "List<String> is a primitive type.", "You actually can - this is valid Java.",
-                 "instanceof never works with any collection."],
+      options: [
+        "Syntax error - instanceof only works on classes, not interfaces.",
+        "Due to type erasure, generic type info isn't available at runtime, so you can only check `instanceof List<?>` or `instanceof List`.",
+        "List<String> is a primitive type.",
+        "You actually can - this is valid Java.",
+        "instanceof never works with any collection."
+      ],
       correct: 1,
       rationale: "Generic type parameters are erased at compile time, so at runtime the JVM only knows \"this is a List,\" not what it holds."
     },
     {
       stem: "Given the generic class below, which call is valid?",
       code: "public class NumberBox<T extends Number> {\n    private T value;\n    public NumberBox(T value) { this.value = value; }\n    public double doubleValue() { return value.doubleValue(); }\n}",
-      options: ["new NumberBox<String>(\"5\")", "new NumberBox<Integer>(5)", "new NumberBox<Object>(new Object())",
-                 "new NumberBox<Boolean>(true)", "new NumberBox<>(\"hello\")"],
+      options: [
+        "new NumberBox<String>(\"5\")",
+        "new NumberBox<Integer>(5)",
+        "new NumberBox<Object>(new Object())",
+        "new NumberBox<Boolean>(true)",
+        "new NumberBox<>(\"hello\")"
+      ],
       correct: 1,
       rationale: "T is bounded to `extends Number`; Integer is a subclass of Number, but String/Object/Boolean are not."
     }
@@ -765,8 +849,7 @@ const COURSE = {
 {
   id: "u-collections",
   title: "Collections Framework",
-  intro: "Java's built-in, ready-to-use data structures - when to reach for each one, and the " +
-         "one mistake (modifying a list mid-loop) that trips up almost everyone at least once.",
+  intro: "Java's built-in, ready-to-use data structures - when to reach for each one, and the one mistake (modifying a list mid-loop) that trips up almost everyone at least once.",
   lessons: [
     {
       id: "list-arraylist-linkedlist",
@@ -783,7 +866,7 @@ const COURSE = {
       <p>An ArrayList also grows automatically: once its internal array fills up,
       <code class="ic">add()</code> allocates a bigger backing array behind the scenes and copies
       everything over - you never have to manage this yourself.</p>`,
-      code: "List<String> names = new ArrayList<>();\nnames.add(\"Ann\");\nnames.add(\"Bo\");\nSystem.out.println(names.get(0));  // O(1) direct index\nSystem.out.println(names.size());",
+      code: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        List<String> names = new ArrayList<>();\n        names.add(\"Ann\");\n        names.add(\"Bo\");\n        System.out.println(names.get(0));  // O(1) direct index\n        System.out.println(names.size());\n    }\n}",
       output: "Ann\n2"
     },
     {
@@ -793,7 +876,7 @@ const COURSE = {
       key methods: <code class="ic">offer(x)</code> adds to the back,
       <code class="ic">poll()</code> removes and returns the front item, and
       <code class="ic">peek()</code> returns the front item WITHOUT removing it.</p>`,
-      code: "Queue<Integer> q = new LinkedList<>();\nq.offer(1);\nq.offer(2);\nq.offer(3);\nSystem.out.println(q.poll());  // removes and returns the front\nSystem.out.println(q.peek());  // just looks at the new front",
+      code: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        Queue<Integer> q = new LinkedList<>();\n        q.offer(1);\n        q.offer(2);\n        q.offer(3);\n        System.out.println(q.poll());  // removes and returns the front\n        System.out.println(q.peek());  // just looks at the new front\n    }\n}",
       output: "1\n2"
     },
     {
@@ -803,7 +886,7 @@ const COURSE = {
       <code class="ic">next()</code>, and - crucially - its own
       <code class="ic">remove()</code>, which is the only safe way to delete an element while
       you're in the middle of looping over a collection.</p>`,
-      code: "List<String> names = new ArrayList<>(List.of(\"Ann\", \"Bo\", \"Cy\"));\nIterator<String> it = names.iterator();\nwhile (it.hasNext()) {\n    String n = it.next();\n    if (n.equals(\"Bo\")) {\n        it.remove(); // safe removal\n    }\n}\nSystem.out.println(names);",
+      code: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        List<String> names = new ArrayList<>(List.of(\"Ann\", \"Bo\", \"Cy\"));\n        Iterator<String> it = names.iterator();\n        while (it.hasNext()) {\n            String n = it.next();\n            if (n.equals(\"Bo\")) {\n                it.remove(); // safe removal\n            }\n        }\n        System.out.println(names);\n    }\n}",
       output: "[Ann, Cy]"
     },
     {
@@ -814,7 +897,7 @@ const COURSE = {
       from under the loop and throws <code class="ic">ConcurrentModificationException</code> -
       rather than silently producing wrong results. This is exactly why
       <code class="ic">Iterator.remove()</code> exists.</p>`,
-      code: "List<String> names = new ArrayList<>(List.of(\"Ann\", \"Bo\", \"Cy\"));\nfor (String n : names) {\n    if (n.equals(\"Bo\")) {\n        names.remove(n); // \u274c unsafe during a for-each\n    }\n}",
+      code: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        List<String> names = new ArrayList<>(List.of(\"Ann\", \"Bo\", \"Cy\"));\n        for (String n : names) {\n            if (n.equals(\"Bo\")) {\n                names.remove(n); // ❌ unsafe during a for-each\n            }\n        }\n    }\n}",
       output: "Exception: ConcurrentModificationException"
     },
     {
@@ -827,72 +910,111 @@ const COURSE = {
       <p>The key behavioral difference between <code class="ic">List</code> and
       <code class="ic">Set</code>: a List preserves insertion order and allows duplicates; a Set
       enforces uniqueness (no duplicates) and isn't guaranteed to preserve order, depending on the
-      specific implementation.</p>`,
-      code: null
+      specific implementation.</p>`
     }
   ],
   quiz: [
     {
       stem: "Which interface do both ArrayList and LinkedList implement?",
       code: null,
-      options: ["Set", "List", "Map", "Queue only", "Iterable only, not List"],
+      options: [
+        "Set",
+        "List",
+        "Map",
+        "Queue only",
+        "Iterable only, not List"
+      ],
       correct: 1,
       rationale: "Both are concrete implementations of the List interface (LinkedList also implements Deque/Queue, but List is the shared one here)."
     },
     {
       stem: "What is the main practical difference between ArrayList and LinkedList for *random access* (get(i))?",
       code: null,
-      options: ["ArrayList is O(1) (direct index); LinkedList is O(n) (must walk the chain).", "They're both O(1).",
-                 "They're both O(n).", "ArrayList is O(n); LinkedList is O(1).", "Random access isn't supported by either."],
+      options: [
+        "ArrayList is O(1) (direct index); LinkedList is O(n) (must walk the chain).",
+        "They're both O(1).",
+        "They're both O(n).",
+        "ArrayList is O(n); LinkedList is O(1).",
+        "Random access isn't supported by either."
+      ],
       correct: 0,
       rationale: "ArrayList stores elements in a contiguous array (direct indexing); LinkedList must traverse node by node."
     },
     {
       stem: "What does `names` contain after this code runs?",
       code: "List<String> names = new ArrayList<>(List.of(\"Ann\", \"Bo\", \"Cy\"));\nIterator<String> it = names.iterator();\nwhile (it.hasNext()) {\n    String n = it.next();\n    if (n.equals(\"Bo\")) {\n        it.remove();\n    }\n}",
-      options: ["[Ann, Bo, Cy] (unchanged)", "[Ann, Cy]", "[Ann]", "Throws ConcurrentModificationException", "[Bo]"],
+      options: [
+        "[Ann, Bo, Cy] (unchanged)",
+        "[Ann, Cy]",
+        "[Ann]",
+        "Throws ConcurrentModificationException",
+        "[Bo]"
+      ],
       correct: 1,
       rationale: "Iterator.remove() is the safe way to remove an element mid-iteration, leaving [Ann, Cy]."
     },
     {
       stem: "What happens when the code below runs?",
       code: "for (String n : names) {\n    if (n.equals(\"Bo\")) {\n        names.remove(n);\n    }\n}",
-      options: ["Nothing - this is the correct way to remove while iterating.",
-                 "Throws ConcurrentModificationException because the list is structurally modified during a for-each loop.",
-                 "This only works for LinkedList, not ArrayList.", "It silently skips the removal.",
-                 "It removes every element instead of just \"Bo\"."],
+      options: [
+        "Nothing - this is the correct way to remove while iterating.",
+        "Throws ConcurrentModificationException because the list is structurally modified during a for-each loop.",
+        "This only works for LinkedList, not ArrayList.",
+        "It silently skips the removal.",
+        "It removes every element instead of just \"Bo\"."
+      ],
       correct: 1,
       rationale: "Calling the collection's own remove() during a for-each (instead of the iterator's remove()) throws ConcurrentModificationException."
     },
     {
       stem: "What is printed by the code below?",
       code: "Queue<Integer> q = new LinkedList<>();\nq.offer(1);\nq.offer(2);\nq.offer(3);\nSystem.out.println(q.poll());\nSystem.out.println(q.peek());",
-      options: ["1 then 1", "1 then 2", "3 then 2", "1 then 3", "3 then 1"],
+      options: [
+        "1 then 1",
+        "1 then 2",
+        "3 then 2",
+        "1 then 3",
+        "3 then 1"
+      ],
       correct: 1,
       rationale: "poll() removes and returns the front (1); peek() then returns the new front (2) without removing it."
     },
     {
       stem: "Which Collection method returns the number of elements currently stored?",
       code: null,
-      options: ["length()", "length (a field)", "size()", "count()", "getSize()"],
+      options: [
+        "length()",
+        "length (a field)",
+        "size()",
+        "count()",
+        "getSize()"
+      ],
       correct: 2,
       rationale: "Java Collections use `size()`; arrays use `.length`, but Collections use the `size()` method."
     },
     {
       stem: "What's the key behavioral difference between a List and a Set?",
       code: null,
-      options: ["A List allows duplicates and preserves insertion order; a Set does not allow duplicates.",
-                 "A Set allows duplicates; a List does not.", "They are identical interfaces.",
-                 "A List can only hold numbers.", "A Set is always sorted; a List never is."],
+      options: [
+        "A List allows duplicates and preserves insertion order; a Set does not allow duplicates.",
+        "A Set allows duplicates; a List does not.",
+        "They are identical interfaces.",
+        "A List can only hold numbers.",
+        "A Set is always sorted; a List never is."
+      ],
       correct: 0,
       rationale: "Lists are ordered and allow duplicate elements; Sets enforce uniqueness (and are not guaranteed ordered, depending on implementation)."
     },
     {
       stem: "An ArrayList's internal array becomes full. What happens when you call `add()` one more time?",
       code: null,
-      options: ["A compile error occurs.", "It throws an exception immediately.",
-                 "It automatically allocates a larger internal array and copies the existing elements over.",
-                 "It silently discards the new element.", "It converts itself into a LinkedList."],
+      options: [
+        "A compile error occurs.",
+        "It throws an exception immediately.",
+        "It automatically allocates a larger internal array and copies the existing elements over.",
+        "It silently discards the new element.",
+        "It converts itself into a LinkedList."
+      ],
       correct: 2,
       rationale: "ArrayList grows dynamically: when full, it allocates a bigger backing array (often double the size) and copies everything over."
     }
@@ -902,8 +1024,7 @@ const COURSE = {
 {
   id: "u-recursion",
   title: "Recursion",
-  intro: "Solving a problem by having a method call itself on a smaller version of the same " +
-         "problem, until it's simple enough to answer directly.",
+  intro: "Solving a problem by having a method call itself on a smaller version of the same problem, until it's simple enough to answer directly.",
   lessons: [
     {
       id: "base-case-recursive-case",
@@ -912,7 +1033,7 @@ const COURSE = {
       (a condition simple enough to answer directly, with no further recursive calls - this is what
       stops the recursion) and a <strong>recursive case</strong> (where the method calls itself on
       a smaller/simpler version of the problem, moving it closer to the base case).</p>`,
-      code: "public static int fact(int n) {\n    if (n <= 1) {        // base case\n        return 1;\n    }\n    return n * fact(n - 1); // recursive case\n}\n\nSystem.out.println(fact(4));",
+      code: "class Main {\n    public static int fact(int n) {\n        if (n <= 1) {        // base case\n            return 1;\n        }\n        return n * fact(n - 1); // recursive case\n    }\n\n    public static void main(String[] args) throws Exception {\n        System.out.println(fact(4));\n    }\n}",
       output: "24"
     },
     {
@@ -924,8 +1045,8 @@ const COURSE = {
       <code class="ic">fact(4)</code>, <code class="ic">fact(3)</code>, <code class="ic">fact(2)</code>,
       and <code class="ic">fact(1)</code> are simultaneously sitting on the call stack, each waiting
       for the next one to finish and return.</p>`,
-      code: "// fact(4)\n//  = 4 * fact(3)\n//      = 4 * 3 * fact(2)\n//          = 4 * 3 * 2 * fact(1)\n//              = 4 * 3 * 2 * 1   <- base case reached, 4 frames deep\n//  unwinds back up: 4 * 3 * 2 * 1 = 24",
-      output: "24 (after 4 stacked calls unwind back to a single value)"
+      code: "class Main {\n    public static int fact(int n) {\n        System.out.println(\"fact(\" + n + \") called\");\n        if (n <= 1) return 1;\n        int result = n * fact(n - 1);\n        System.out.println(\"fact(\" + n + \") returns \" + result);\n        return result;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"Answer: \" + fact(4));\n    }\n}",
+      output: "fact(4) called\nfact(3) called\nfact(2) called\nfact(1) called\nfact(2) returns 2\nfact(3) returns 6\nfact(4) returns 24\nAnswer: 24"
     },
     {
       id: "classic-examples",
@@ -933,7 +1054,7 @@ const COURSE = {
       html: `<p>Two more patterns worth knowing cold. Fibonacci has TWO recursive calls per step
       (not one), and array-summing recursion typically carries an index parameter to track
       progress through the array - its base case is reaching the end of the array.</p>`,
-      code: "public static int fib(int n) {\n    if (n <= 1) return n;                 // base case\n    return fib(n - 1) + fib(n - 2);        // two recursive calls\n}\n\npublic static int sum(int[] arr, int i) {\n    if (i == arr.length) return 0;         // base case: ran off the end\n    return arr[i] + sum(arr, i + 1);       // recursive case\n}\n\nSystem.out.println(fib(5));\nSystem.out.println(sum(new int[]{2, 4, 6}, 0));",
+      code: "class Main {\n    public static int fib(int n) {\n        if (n <= 1) return n;                 // base case\n        return fib(n - 1) + fib(n - 2);        // two recursive calls\n    }\n\n    public static int sum(int[] arr, int i) {\n        if (i == arr.length) return 0;         // base case: ran off the end\n        return arr[i] + sum(arr, i + 1);       // recursive case\n    }\n\n    public static void main(String[] args) throws Exception {\n        System.out.println(fib(5));\n        System.out.println(sum(new int[]{2, 4, 6}, 0));\n    }\n}",
       output: "5\n12"
     },
     {
@@ -944,7 +1065,7 @@ const COURSE = {
       stack frame and the stack has a fixed, finite size, this eventually exhausts all available
       stack memory and crashes with a <code class="ic">StackOverflowError</code> - it doesn't loop
       forever "for free"; it runs out of memory.</p>`,
-      code: "public static int mystery(int n) {\n    return n * mystery(n - 1); // no base case at all!\n}\n\nmystery(5); // keeps calling itself - n keeps decreasing forever",
+      code: "class Main {\n    public static int mystery(int n) {\n        return n * mystery(n - 1); // no base case at all!\n    }\n\n    public static void main(String[] args) throws Exception {\n        mystery(5); // keeps calling itself - n keeps decreasing forever\n    }\n}",
       output: "Exception: StackOverflowError (eventually, once the call stack is exhausted)"
     },
     {
@@ -953,69 +1074,111 @@ const COURSE = {
       html: `<p>Any algorithm written recursively can also be rewritten using a loop instead (and
       vice versa) - the two approaches are equally powerful, just different ways of expressing
       repetition. Recursion is not automatically faster, and it still fundamentally relies on the
-      call stack, same as any other method call.</p>`,
-      code: null
+      call stack, same as any other method call.</p>`
     }
   ],
   quiz: [
     {
       stem: "Every correct recursive method must have at least one:",
       code: null,
-      options: ["Loop", "Base case that stops the recursion", "Static variable", "Return type of void", "Private constructor"],
+      options: [
+        "Loop",
+        "Base case that stops the recursion",
+        "Static variable",
+        "Return type of void",
+        "Private constructor"
+      ],
       correct: 1,
       rationale: "Without a base case, the method would call itself forever."
     },
     {
       stem: "What does `fact(4)` return?",
       code: "public static int fact(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * fact(n - 1);\n}",
-      options: ["4", "10", "24", "120", "Infinite recursion"],
+      options: [
+        "4",
+        "10",
+        "24",
+        "120",
+        "Infinite recursion"
+      ],
       correct: 2,
-      rationale: "fact(4) = 4 \u00d7 fact(3) = 4\u00d73\u00d7fact(2) = 4\u00d73\u00d72\u00d7fact(1) = 4\u00d73\u00d72\u00d71 = 24."
+      rationale: "fact(4) = 4 × fact(3) = 4×3×fact(2) = 4×3×2×fact(1) = 4×3×2×1 = 24."
     },
     {
       stem: "For `fact(4)` above, how many total stack frames (calls to fact) exist at the deepest point, just before any return?",
       code: null,
-      options: ["1", "2", "3", "4", "5"],
+      options: [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
       correct: 3,
       rationale: "fact(4), fact(3), fact(2), and fact(1) are all on the stack at once, right when fact(1) hits the base case - 4 frames."
     },
     {
       stem: "What happens when you call `mystery(5)` below?",
       code: "public static int mystery(int n) {\n    return n * mystery(n - 1);\n}",
-      options: ["Returns 120", "Returns 0", "Compile error: missing base case",
-                 "Runs until a StackOverflowError, since there is no base case to stop it.", "Returns 5"],
+      options: [
+        "Returns 120",
+        "Returns 0",
+        "Compile error: missing base case",
+        "Runs until a StackOverflowError, since there is no base case to stop it.",
+        "Returns 5"
+      ],
       correct: 3,
       rationale: "There is no condition that stops the recursion, so it keeps calling itself (n keeps decreasing forever) until the stack overflows."
     },
     {
       stem: "What is `fib(5)`?",
       code: "public static int fib(int n) {\n    if (n <= 1) return n;\n    return fib(n - 1) + fib(n - 2);\n}",
-      options: ["3", "5", "8", "13", "4"],
+      options: [
+        "3",
+        "5",
+        "8",
+        "13",
+        "4"
+      ],
       correct: 1,
       rationale: "The Fibonacci sequence starting at fib(0) is 0, 1, 1, 2, 3, 5, ... so fib(5) = 5."
     },
     {
       stem: "Which statement about recursion is TRUE?",
       code: null,
-      options: ["Recursion is always faster than an equivalent loop.", "Every recursive method can be rewritten using iteration (a loop) instead.",
-                 "Recursive methods never use the call stack.", "Java does not support recursion.",
-                 "A recursive method can never return a value."],
+      options: [
+        "Recursion is always faster than an equivalent loop.",
+        "Every recursive method can be rewritten using iteration (a loop) instead.",
+        "Recursive methods never use the call stack.",
+        "Java does not support recursion.",
+        "A recursive method can never return a value."
+      ],
       correct: 1,
       rationale: "Recursion and iteration are equally powerful - anything written recursively can also be written with a loop (and vice versa)."
     },
     {
       stem: "What does `sum(new int[]{2, 4, 6}, 0)` return?",
       code: "public static int sum(int[] arr, int i) {\n    if (i == arr.length) {\n        return 0;\n    }\n    return arr[i] + sum(arr, i + 1);\n}",
-      options: ["0", "2", "6", "12", "Compile error"],
+      options: [
+        "0",
+        "2",
+        "6",
+        "12",
+        "Compile error"
+      ],
       correct: 3,
       rationale: "sum adds arr[0] + arr[1] + arr[2] recursively = 2 + 4 + 6 = 12."
     },
     {
       stem: "What is the most likely result of calling a recursive method whose base case is never actually reached (a logic bug)?",
       code: null,
-      options: ["The JVM automatically detects and fixes it.", "It returns null.",
-                 "A StackOverflowError is eventually thrown once the call stack is exhausted.",
-                 "It becomes an infinite loop that never uses any memory.", "A compile-time error is reported."],
+      options: [
+        "The JVM automatically detects and fixes it.",
+        "It returns null.",
+        "A StackOverflowError is eventually thrown once the call stack is exhausted.",
+        "It becomes an infinite loop that never uses any memory.",
+        "A compile-time error is reported."
+      ],
       correct: 2,
       rationale: "Each unfinished recursive call keeps its own stack frame; with no base case, frames pile up until memory runs out."
     }
@@ -1025,8 +1188,7 @@ const COURSE = {
 {
   id: "u-sorting-searching",
   title: "Sorting and Searching",
-  intro: "Three classic, simple sorting algorithms you trace by hand, plus the crucial " +
-         "difference in speed between searching a sorted vs. unsorted array.",
+  intro: "Three classic, simple sorting algorithms you trace by hand, plus the crucial difference in speed between searching a sorted vs. unsorted array.",
   lessons: [
     {
       id: "bubble-sort",
@@ -1034,32 +1196,29 @@ const COURSE = {
       html: `<p>Bubble sort repeatedly steps through the array, swapping any <strong>adjacent</strong>
       pair of elements that's out of order. Each full pass "bubbles" the largest remaining value
       all the way to the end.</p>`,
-      code: "// Array: [5, 2, 4, 1]\n// Pass 1, comparing adjacent pairs left to right:\n// (5,2) -> swap -> [2, 5, 4, 1]\n// (5,4) -> swap -> [2, 4, 5, 1]\n// (5,1) -> swap -> [2, 4, 1, 5]",
-      output: "[2, 4, 1, 5]  (5, the largest value, has bubbled all the way to the end after just one pass)"
+      code: "import java.util.Arrays;\n\nclass Main {\n    public static void main(String[] args) {\n        int[] arr = {5, 2, 4, 1};\n        // one single pass of bubble sort: compare + swap each adjacent pair\n        for (int i = 0; i < arr.length - 1; i++) {\n            if (arr[i] > arr[i + 1]) {\n                int temp = arr[i];\n                arr[i] = arr[i + 1];\n                arr[i + 1] = temp;\n            }\n            System.out.println(Arrays.toString(arr));\n        }\n    }\n}",
+      output: "[2, 5, 4, 1]\n[2, 4, 5, 1]\n[2, 4, 1, 5]"
     },
     {
       id: "selection-sort",
       heading: "Selection sort",
       html: `<p>Selection sort repeatedly scans the <strong>unsorted remainder</strong> of the array
       to find its minimum (or maximum) value, then swaps that value into its correct position at
-      the front of the unsorted section. One value gets locked into its final place per pass.</p>`,
-      code: null
+      the front of the unsorted section. One value gets locked into its final place per pass.</p>`
     },
     {
       id: "insertion-sort",
       heading: "Insertion sort",
       html: `<p>Insertion sort grows a sorted section one element at a time: it takes the next
       element and inserts it into its correct position among the already-sorted elements before it,
-      shifting larger values over to make room.</p>`,
-      code: null
+      shifting larger values over to make room.</p>`
     },
     {
       id: "linear-search",
       heading: "Linear search",
       html: `<p>Linear search checks every element in order until it finds a match (or reaches the
       end). It works on ANY array, sorted or not, but takes <code class="ic">O(n)</code> time in
-      the worst case - up to n comparisons for n elements.</p>`,
-      code: null
+      the worst case - up to n comparisons for n elements.</p>`
     },
     {
       id: "binary-search",
@@ -1069,74 +1228,114 @@ const COURSE = {
       eliminates HALF of the remaining possibilities, giving <code class="ic">O(log n)</code> time -
       for a sorted array of 1,000,000 elements, that's roughly only 20 comparisons in the worst
       case, versus up to 1,000,000 for linear search.</p>`,
-      code: "// sorted array, length 10, indices 0-9: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\n// target: 23\n// FIRST comparison always checks the middle: index (0+9)/2 = index 4 (value 16)\n// 23 > 16, so now only search indices 5-9 ... and so on, halving each time",
-      output: "(the very first comparison is always at the middle index of the current range)"
+      code: "class Main {\n    public static void main(String[] args) {\n        int[] arr = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};\n        int target = 23;\n        int lo = 0, hi = arr.length - 1;\n\n        while (lo <= hi) {\n            int mid = (lo + hi) / 2;\n            System.out.println(\"Checking index \" + mid + \" (value \" + arr[mid] + \")\");\n            if (arr[mid] == target) {\n                System.out.println(\"Found \" + target + \" at index \" + mid);\n                break;\n            } else if (arr[mid] < target) {\n                lo = mid + 1;\n            } else {\n                hi = mid - 1;\n            }\n        }\n    }\n}",
+      output: "Checking index 4 (value 16)\nChecking index 7 (value 56)\nChecking index 5 (value 23)\nFound 23 at index 5"
     }
   ],
   quiz: [
     {
       stem: "Bubble sort works by:",
       code: null,
-      options: ["Repeatedly selecting the minimum remaining element and moving it to the front.",
-                 "Repeatedly swapping adjacent elements that are out of order, letting large values \"bubble\" to the end.",
-                 "Dividing the array in half, sorting each half, then merging.", "Picking a pivot and partitioning around it.",
-                 "Inserting each new element into its correct position among the already-sorted elements before it."],
+      options: [
+        "Repeatedly selecting the minimum remaining element and moving it to the front.",
+        "Repeatedly swapping adjacent elements that are out of order, letting large values \"bubble\" to the end.",
+        "Dividing the array in half, sorting each half, then merging.",
+        "Picking a pivot and partitioning around it.",
+        "Inserting each new element into its correct position among the already-sorted elements before it."
+      ],
       correct: 1,
       rationale: "Bubble sort's defining move is swapping adjacent out-of-order pairs, pass after pass."
     },
     {
       stem: "Selection sort works by:",
       code: null,
-      options: ["Swapping adjacent out-of-order elements repeatedly.",
-                 "Repeatedly finding the minimum (or maximum) of the unsorted remainder and swapping it into place.",
-                 "Recursively dividing the array and merging sorted halves.",
-                 "Inserting each element into its correct position among the elements before it.", "Randomly shuffling until sorted."],
+      options: [
+        "Swapping adjacent out-of-order elements repeatedly.",
+        "Repeatedly finding the minimum (or maximum) of the unsorted remainder and swapping it into place.",
+        "Recursively dividing the array and merging sorted halves.",
+        "Inserting each element into its correct position among the elements before it.",
+        "Randomly shuffling until sorted."
+      ],
       correct: 1,
       rationale: "Each pass of selection sort scans the unsorted remainder for the smallest value and swaps it into position."
     },
     {
       stem: "Insertion sort works by:",
       code: null,
-      options: ["Finding the global minimum first, always.", "Dividing and conquering recursively.",
-                 "Taking each element in turn and inserting it into its correct position among the already-sorted elements before it.",
-                 "Comparing only the first and last elements.", "Bubbling the largest element to the front."],
+      options: [
+        "Finding the global minimum first, always.",
+        "Dividing and conquering recursively.",
+        "Taking each element in turn and inserting it into its correct position among the already-sorted elements before it.",
+        "Comparing only the first and last elements.",
+        "Bubbling the largest element to the front."
+      ],
       correct: 2,
       rationale: "Insertion sort grows a sorted prefix one element at a time, shifting larger elements over to make room."
     },
     {
       stem: "What does the array look like after just the FIRST full pass of bubble sort (adjacent swaps, left to right)?",
       code: "Array: [5, 2, 4, 1]",
-      options: ["[1, 2, 4, 5]", "[2, 4, 1, 5]", "[2, 5, 4, 1]", "[5, 2, 4, 1]", "[1, 5, 2, 4]"],
+      options: [
+        "[1, 2, 4, 5]",
+        "[2, 4, 1, 5]",
+        "[2, 5, 4, 1]",
+        "[5, 2, 4, 1]",
+        "[1, 5, 2, 4]"
+      ],
       correct: 1,
-      rationale: "(5,2)\u2192swap\u2192[2,5,4,1]; (5,4)\u2192swap\u2192[2,4,5,1]; (5,1)\u2192swap\u2192[2,4,1,5] - the largest value (5) \"bubbles\" all the way to the end."
+      rationale: "(5,2)→swap→[2,5,4,1]; (5,4)→swap→[2,4,5,1]; (5,1)→swap→[2,4,1,5] - the largest value (5) \"bubbles\" all the way to the end."
     },
     {
       stem: "Binary search requires the array to be:",
       code: null,
-      options: ["Of even length", "Sorted", "All positive numbers", "Smaller than 100 elements", "A LinkedList, not an array"],
+      options: [
+        "Of even length",
+        "Sorted",
+        "All positive numbers",
+        "Smaller than 100 elements",
+        "A LinkedList, not an array"
+      ],
       correct: 1,
       rationale: "Binary search relies on being able to rule out half the remaining range each step - that only works on sorted data."
     },
     {
       stem: "What is the time complexity of binary search on an array of n elements?",
       code: null,
-      options: ["O(1)", "O(n)", "O(log n)", "O(n log n)", "O(n^2)"],
+      options: [
+        "O(1)",
+        "O(n)",
+        "O(log n)",
+        "O(n log n)",
+        "O(n^2)"
+      ],
       correct: 2,
       rationale: "Each comparison eliminates half of the remaining search space, giving logarithmic time."
     },
     {
       stem: "Using binary search on the sorted array below, which index does the FIRST comparison check (0-indexed)?",
       code: "Array (sorted, length 10): [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\nTarget: 23",
-      options: ["Index 0", "Index 9", "Index 4 or 5 (the middle)", "Index 23", "It checks every index in order"],
+      options: [
+        "Index 0",
+        "Index 9",
+        "Index 4 or 5 (the middle)",
+        "Index 23",
+        "It checks every index in order"
+      ],
       correct: 2,
       rationale: "Binary search always starts at the middle of the current range; for indices 0-9, that's index 4 (using integer division of (0+9)/2)."
     },
     {
       stem: "Which is the worst-case time complexity shared by bubble sort, selection sort, AND insertion sort?",
       code: null,
-      options: ["O(log n)", "O(n)", "O(n log n)", "O(n^2)", "O(1)"],
+      options: [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n^2)",
+        "O(1)"
+      ],
       correct: 3,
-      rationale: "All three simple sorting algorithms degrade to roughly n\u00b2 comparisons/swaps in the worst case."
+      rationale: "All three simple sorting algorithms degrade to roughly n² comparisons/swaps in the worst case."
     }
   ]
 },
@@ -1144,8 +1343,7 @@ const COURSE = {
 {
   id: "u-big-o",
   title: "Complexity and Big-O",
-  intro: "A way to talk about how an algorithm's running time grows as its input gets larger - " +
-         "independent of any one computer's raw speed.",
+  intro: "A way to talk about how an algorithm's running time grows as its input gets larger - independent of any one computer's raw speed.",
   lessons: [
     {
       id: "what-big-o-means",
@@ -1157,98 +1355,141 @@ const COURSE = {
       <p>From best (slowest-growing) to worst (fastest-growing), the common classes are:
       <code class="ic">O(1)</code> &lt; <code class="ic">O(log n)</code> &lt;
       <code class="ic">O(n)</code> &lt; <code class="ic">O(n log n)</code> &lt;
-      <code class="ic">O(n\u00b2)</code> &lt; <code class="ic">O(2\u207f)</code>.</p>`,
-      code: null
+      <code class="ic">O(n²)</code> &lt; <code class="ic">O(2ⁿ)</code>.</p>`
     },
     {
       id: "loops-and-complexity",
       heading: "Reading complexity directly from loops",
       html: `<p>A single loop that runs n times is <code class="ic">O(n)</code>. Nested loops, each
       running n times, multiply together: an outer loop of n iterations containing an inner loop of
-      n iterations is n \u00d7 n = <code class="ic">O(n\u00b2)</code>.</p>`,
-      code: "// O(n): one loop\nfor (int i = 0; i < n; i++) {\n    System.out.println(i);\n}\n\n// O(n^2): nested loops\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        System.out.println(i + j);\n    }\n}",
-      output: "(the first loop does n total print operations; the second does n \u00d7 n)"
+      n iterations is n × n = <code class="ic">O(n²)</code>.</p>`,
+      code: "class Main {\n    public static void main(String[] args) {\n        int n = 5;\n\n        // O(n): one loop\n        for (int i = 0; i < n; i++) {\n            System.out.println(i);\n        }\n\n        // O(n^2): nested loops\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                System.out.print(i + \"\" + j + \" \");\n            }\n        }\n    }\n}",
+      output: "0\n1\n2\n3\n4\n00 01 02 03 04 10 11 12 13 14 20 21 22 23 24 30 31 32 33 34 40 41 42 43 44 "
     },
     {
       id: "merge-sort-n-log-n",
-      heading: "Merge sort: O(n log n) beats O(n\u00b2) at scale",
+      heading: "Merge sort: O(n log n) beats O(n²) at scale",
       html: `<p>Merge sort repeatedly splits the array in half (that's the "log n" part - only about
-      log\u2082(n) levels of splitting) and merges all elements back together at each level (that's
+      log₂(n) levels of splitting) and merges all elements back together at each level (that's
       the "n" part). The combined <code class="ic">O(n log n)</code> grows MUCH more slowly than
-      <code class="ic">O(n\u00b2)</code> as n gets large, which is exactly why merge sort is
+      <code class="ic">O(n²)</code> as n gets large, which is exactly why merge sort is
       preferred over bubble/selection/insertion sort for big datasets - not because it uses less
       memory or skips recursion, but purely because of how much more slowly its operation count
-      grows.</p>`,
-      code: null
+      grows.</p>`
     },
     {
       id: "why-it-matters",
       heading: "Why this matters in practice",
       html: `<p>Concretely: binary search on a sorted array of 1,000,000 elements needs roughly
-      log\u2082(1,000,000) \u2248 20 comparisons in the worst case - versus up to 1,000,000 for a
+      log₂(1,000,000) ≈ 20 comparisons in the worst case - versus up to 1,000,000 for a
       linear scan. That gap is the entire reason Big-O is worth learning: it predicts which
-      algorithm will still feel instant, and which will visibly slow down, as your data grows.</p>`,
-      code: null
+      algorithm will still feel instant, and which will visibly slow down, as your data grows.</p>`
     }
   ],
   quiz: [
     {
       stem: "Which of these growth rates is SLOWEST growing (best) as n gets large?",
       code: null,
-      options: ["O(n^2)", "O(n log n)", "O(log n)", "O(n)", "O(2^n)"],
+      options: [
+        "O(n^2)",
+        "O(n log n)",
+        "O(log n)",
+        "O(n)",
+        "O(2^n)"
+      ],
       correct: 2,
       rationale: "Among these options, O(log n) grows the most slowly as n increases."
     },
     {
       stem: "What is the time complexity of the loop below?",
       code: "for (int i = 0; i < n; i++) {\n    System.out.println(i);\n}",
-      options: ["O(1)", "O(log n)", "O(n)", "O(n^2)", "O(n!)"], correct: 2, rationale: "A single loop that runs n times is O(n)."
+      options: [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n^2)",
+        "O(n!)"
+      ],
+      correct: 2,
+      rationale: "A single loop that runs n times is O(n)."
     },
     {
       stem: "What is the time complexity of the nested loop below?",
       code: "for (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        System.out.println(i + j);\n    }\n}",
-      options: ["O(n)", "O(2n)", "O(n^2)", "O(n log n)", "O(log n)"],
+      options: [
+        "O(n)",
+        "O(2n)",
+        "O(n^2)",
+        "O(n log n)",
+        "O(log n)"
+      ],
       correct: 2,
-      rationale: "The inner loop runs n times for each of the outer loop's n iterations: n \u00d7 n = O(n\u00b2)."
+      rationale: "The inner loop runs n times for each of the outer loop's n iterations: n × n = O(n²)."
     },
     {
       stem: "What is merge sort's time complexity?",
       code: null,
-      options: ["O(n)", "O(n^2)", "O(n log n)", "O(log n)", "O(1)"],
+      options: [
+        "O(n)",
+        "O(n^2)",
+        "O(n log n)",
+        "O(log n)",
+        "O(1)"
+      ],
       correct: 2,
       rationale: "Merge sort splits the array in half repeatedly (log n levels) and merges all elements at each level (O(n) per level)."
     },
     {
       stem: "Why is merge sort generally preferred over bubble/selection/insertion sort for LARGE datasets?",
       code: null,
-      options: ["It uses less memory.", "O(n log n) grows much more slowly than O(n^2) as n gets large.",
-                 "It doesn't require recursion.", "It only works on already-sorted data.", "It's the only stable sort."],
+      options: [
+        "It uses less memory.",
+        "O(n log n) grows much more slowly than O(n^2) as n gets large.",
+        "It doesn't require recursion.",
+        "It only works on already-sorted data.",
+        "It's the only stable sort."
+      ],
       correct: 1,
-      rationale: "For large n, O(n log n) completes dramatically fewer operations than O(n\u00b2)."
+      rationale: "For large n, O(n log n) completes dramatically fewer operations than O(n²)."
     },
     {
       stem: "Which ordering correctly lists these from slowest-growing (best) to fastest-growing (worst)?",
       code: null,
-      options: ["O(1) < O(log n) < O(n) < O(n^2)", "O(n^2) < O(n) < O(log n) < O(1)",
-                 "O(1) < O(n^2) < O(n) < O(log n)", "They all grow at the same rate.",
-                 "O(log n) < O(1) < O(n) < O(n^2)"],
+      options: [
+        "O(1) < O(log n) < O(n) < O(n^2)",
+        "O(n^2) < O(n) < O(log n) < O(1)",
+        "O(1) < O(n^2) < O(n) < O(log n)",
+        "They all grow at the same rate.",
+        "O(log n) < O(1) < O(n) < O(n^2)"
+      ],
       correct: 0,
-      rationale: "From best to worst: constant, logarithmic, linear, quadratic - O(1) < O(log n) < O(n) < O(n\u00b2)."
+      rationale: "From best to worst: constant, logarithmic, linear, quadratic - O(1) < O(log n) < O(n) < O(n²)."
     },
     {
       stem: "In Big-O analysis, what do we usually care about most?",
       code: null,
-      options: ["The exact runtime in seconds on a specific computer.", "How the runtime grows as the input size n grows very large.",
-                 "The amount of code written.", "The programmer's typing speed.", "The number of variables declared."],
+      options: [
+        "The exact runtime in seconds on a specific computer.",
+        "How the runtime grows as the input size n grows very large.",
+        "The amount of code written.",
+        "The programmer's typing speed.",
+        "The number of variables declared."
+      ],
       correct: 1,
       rationale: "Big-O is about asymptotic growth rate, independent of any particular machine's raw speed."
     },
     {
       stem: "For a sorted array of 1,000,000 elements, roughly how many comparisons does binary search need in the worst case?",
       code: null,
-      options: ["About 1,000,000 as well", "About 500,000", "About 20", "About 1", "About 1,000"],
+      options: [
+        "About 1,000,000 as well",
+        "About 500,000",
+        "About 20",
+        "About 1",
+        "About 1,000"
+      ],
       correct: 2,
-      rationale: "log\u2082(1,000,000) \u2248 20 - a dramatic improvement over linear search's up-to-1,000,000 comparisons."
+      rationale: "log₂(1,000,000) ≈ 20 - a dramatic improvement over linear search's up-to-1,000,000 comparisons."
     }
   ]
 },
@@ -1256,8 +1497,7 @@ const COURSE = {
 {
   id: "u-strings-io-lambda",
   title: "Strings, I/O and Lambda Expressions",
-  intro: "The last stretch before finals: String immutability and StringBuilder, reading " +
-         "keyboard input, and a first, practical taste of functional-style Java with lambdas.",
+  intro: "The last stretch before finals: String immutability and StringBuilder, reading keyboard input, and a first, practical taste of functional-style Java with lambdas.",
   lessons: [
     {
       id: "string-immutability",
@@ -1269,7 +1509,7 @@ const COURSE = {
       <p>Also remember: <code class="ic">==</code> compares <strong>references</strong> (are these
       the literal same object in memory?), while <code class="ic">.equals()</code> compares
       <strong>content</strong>. Always use <code class="ic">.equals()</code> for Strings.</p>`,
-      code: "String s = \"Hello\";\ns.concat(\" World\");      // return value is thrown away!\nSystem.out.println(s);   // s itself was never reassigned\n\nString a = new String(\"hi\");\nString b = new String(\"hi\");\nSystem.out.println(a == b);       // reference comparison\nSystem.out.println(a.equals(b));  // content comparison",
+      code: "class Main {\n    public static void main(String[] args) throws Exception {\n        String s = \"Hello\";\n        s.concat(\" World\");      // return value is thrown away!\n        System.out.println(s);   // s itself was never reassigned\n\n        String a = new String(\"hi\");\n        String b = new String(\"hi\");\n        System.out.println(a == b);       // reference comparison\n        System.out.println(a.equals(b));  // content comparison\n    }\n}",
       output: "Hello\nfalse\ntrue"
     },
     {
@@ -1279,7 +1519,7 @@ const COURSE = {
       inside a loop is wasteful - EVERY <code class="ic">+=</code> silently creates an entirely new
       String object. <code class="ic">StringBuilder</code> instead mutates one internal buffer in
       place, which is dramatically cheaper when building up text across many steps.</p>`,
-      code: "StringBuilder sb = new StringBuilder();\nfor (int i = 0; i < 3; i++) {\n    sb.append(i).append(\",\");\n}\nSystem.out.println(sb.toString());",
+      code: "class Main {\n    public static void main(String[] args) throws Exception {\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < 3; i++) {\n            sb.append(i).append(\",\");\n        }\n        System.out.println(sb.toString());\n    }\n}",
       output: "0,1,2,"
     },
     {
@@ -1289,7 +1529,7 @@ const COURSE = {
       is the standard, go-to class for reading user input from the keyboard, with methods like
       <code class="ic">nextInt()</code>, <code class="ic">nextDouble()</code>, and
       <code class="ic">nextLine()</code> for different input types.</p>`,
-      code: "Scanner scnr = new Scanner(System.in);\nSystem.out.print(\"Enter your age: \");\nint age = scnr.nextInt();\nSystem.out.println(\"You are \" + age + \" years old.\");",
+      code: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        Scanner scnr = new Scanner(System.in);\n        System.out.print(\"Enter your age: \");\n        int age = scnr.nextInt();\n        System.out.println(\"You are \" + age + \" years old.\");\n    }\n}",
       output: "Enter your age: (waits for keyboard input, then echoes it back)"
     },
     {
@@ -1302,7 +1542,7 @@ const COURSE = {
       <p>Common functional interfaces you'll see constantly: <code class="ic">Runnable</code>
       (no args, no return), and <code class="ic">Comparator&lt;T&gt;</code> (compares two values,
       often passed straight to <code class="ic">list.sort(...)</code>).</p>`,
-      code: "Runnable r = () -> System.out.println(\"Running!\");\nr.run();\n\nList<String> names = new ArrayList<>(List.of(\"Charlie\", \"Al\", \"Bob\"));\nnames.sort((a, b) -> a.length() - b.length()); // lambda as a Comparator\nSystem.out.println(names);",
+      code: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        Runnable r = () -> System.out.println(\"Running!\");\n        r.run();\n\n        List<String> names = new ArrayList<>(List.of(\"Charlie\", \"Al\", \"Bob\"));\n        names.sort((a, b) -> a.length() - b.length()); // lambda as a Comparator\n        System.out.println(names);\n    }\n}",
       output: "Running!\n[Al, Bob, Charlie]"
     },
     {
@@ -1311,7 +1551,7 @@ const COURSE = {
       html: `<p>Collections have a built-in <code class="ic">forEach(lambda)</code> method that
       applies your lambda to every element in turn - a quick, compact alternative to writing a full
       for-each loop when the action is simple.</p>`,
-      code: "List<Integer> nums = List.of(1, 2, 3);\nnums.forEach(n -> System.out.print(n * 2 + \" \"));",
+      code: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        List<Integer> nums = List.of(1, 2, 3);\n        nums.forEach(n -> System.out.print(n * 2 + \" \"));\n    }\n}",
       output: "2 4 6 "
     }
   ],
@@ -1319,64 +1559,109 @@ const COURSE = {
     {
       stem: "What is printed by the code below?",
       code: "String s = \"Hello\";\ns.concat(\" World\");\nSystem.out.println(s);",
-      options: ["Hello World", "Hello", "World", "Compile error", "Hello  World (extra space)"],
+      options: [
+        "Hello World",
+        "Hello",
+        "World",
+        "Compile error",
+        "Hello  World (extra space)"
+      ],
       correct: 1,
       rationale: "Strings are immutable - concat() returns a brand-new String, but s itself was never reassigned, so it's still \"Hello\"."
     },
     {
       stem: "Why is StringBuilder generally preferred over repeated String concatenation (+=) inside a loop?",
       code: null,
-      options: ["StringBuilder is immutable, just like String.",
-                 "Each String += creates a brand new String object, which is wasteful in a loop; StringBuilder mutates one buffer in place.",
-                 "StringBuilder can only hold numbers.", "There's no real difference.", "String += is actually faster."],
+      options: [
+        "StringBuilder is immutable, just like String.",
+        "Each String += creates a brand new String object, which is wasteful in a loop; StringBuilder mutates one buffer in place.",
+        "StringBuilder can only hold numbers.",
+        "There's no real difference.",
+        "String += is actually faster."
+      ],
       correct: 1,
       rationale: "Repeated String += allocates a new String every single time; StringBuilder grows one internal buffer instead."
     },
     {
       stem: "What is printed by the code below?",
       code: "Runnable r = () -> System.out.println(\"Running!\");\nr.run();",
-      options: ["Nothing - the lambda is never executed.", "Running!", "Compile error: Runnable cannot be a lambda.",
-                 "r.run (literally)", "() -> System.out.println(\"Running!\")"],
+      options: [
+        "Nothing - the lambda is never executed.",
+        "Running!",
+        "Compile error: Runnable cannot be a lambda.",
+        "r.run (literally)",
+        "() -> System.out.println(\"Running!\")"
+      ],
       correct: 1,
       rationale: "Runnable is a functional interface (one abstract method, run()); the lambda supplies its body, and calling r.run() executes it."
     },
     {
       stem: "What does the code below print?",
       code: "List<String> names = new ArrayList<>(List.of(\"Charlie\", \"Al\", \"Bob\"));\nnames.sort((a, b) -> a.length() - b.length());\nSystem.out.println(names);",
-      options: ["[Al, Bob, Charlie]", "[Charlie, Al, Bob] (unchanged)", "[Bob, Al, Charlie]", "[Charlie, Bob, Al]", "Compile error"],
+      options: [
+        "[Al, Bob, Charlie]",
+        "[Charlie, Al, Bob] (unchanged)",
+        "[Bob, Al, Charlie]",
+        "[Charlie, Bob, Al]",
+        "Compile error"
+      ],
       correct: 0,
       rationale: "The lambda compares by string length (Al=2, Bob=3, Charlie=7), sorting shortest to longest."
     },
     {
       stem: "Which kind of interface must a lambda expression implement in order to be assignable to a variable?",
       code: null,
-      options: ["Any interface with any number of abstract methods.", "A functional interface - one with exactly one abstract method.",
-                 "Comparable only.", "Runnable only.", "Lambdas can't implement interfaces."],
+      options: [
+        "Any interface with any number of abstract methods.",
+        "A functional interface - one with exactly one abstract method.",
+        "Comparable only.",
+        "Runnable only.",
+        "Lambdas can't implement interfaces."
+      ],
       correct: 1,
       rationale: "A lambda's body supplies the implementation for exactly one abstract method, so its target type must be a functional interface."
     },
     {
       stem: "What is printed by the code below?",
       code: "List<Integer> nums = List.of(1, 2, 3);\nnums.forEach(n -> System.out.print(n * 2 + \" \"));",
-      options: ["1 2 3 ", "2 4 6 ", "1 4 9 ", "3 6 9 ", "Compile error"],
+      options: [
+        "1 2 3 ",
+        "2 4 6 ",
+        "1 4 9 ",
+        "3 6 9 ",
+        "Compile error"
+      ],
       correct: 1,
       rationale: "forEach applies the lambda to each element, printing double each value: 2, 4, 6."
     },
     {
       stem: "What is printed by the code below?",
       code: "String a = new String(\"hi\");\nString b = new String(\"hi\");\nSystem.out.println(a == b);\nSystem.out.println(a.equals(b));",
-      options: ["true, true", "false, false", "true, false", "false, true", "Compile error"],
+      options: [
+        "true, true",
+        "false, false",
+        "true, false",
+        "false, true",
+        "Compile error"
+      ],
       correct: 3,
       rationale: "`new String(...)` forces two distinct objects, so == (reference comparison) is false; .equals() compares content, which matches - true."
     },
     {
       stem: "Which class is most commonly used to read user input from the keyboard in Java?",
       code: null,
-      options: ["FileReader", "Scanner", "StringBuilder", "BufferedImage", "Comparator"],
+      options: [
+        "FileReader",
+        "Scanner",
+        "StringBuilder",
+        "BufferedImage",
+        "Comparator"
+      ],
       correct: 1,
       rationale: "`new Scanner(System.in)` is the standard way to read keyboard input in Java."
     }
   ]
 }
+
   ]
 };
