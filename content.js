@@ -1661,6 +1661,80 @@ const COURSE = {
       rationale: "`new Scanner(System.in)` is the standard way to read keyboard input in Java."
     }
   ]
+},
+
+{
+  id: "u-challenges",
+  title: "Challenges: From the Real Course",
+  intro: "Five problems adapted from this semester's actual GMU CS 211 programming assignments and labs (PA3, PA4, PA5, PA6, and Lab08) - simplified to one self-contained file each so they run right here. Each one tells you the exact rules and a worked example with real numbers; the starter code has the class shapes already built with a TODO where the real logic goes. Edit it, press Run, and check your output against the example before you peek at how close you are.",
+  lessons: [
+    {
+      id: "rockband-tour-readiness",
+      heading: "Challenge: Is the Band Ready to Tour?",
+      html: `<p><strong>Inspired by:</strong> CS 211 PA3 - Inheritance and Interfaces (the <code class="ic">RockBand</code> / <code class="ic">Musician</code> classes).</p>
+      <p>A <code class="ic">Musician</code>'s <strong>luxury level</strong> depends on their follower count: 0 up to 5,000 followers; 1 up to (and including) 10,000; 2 up to (and including) 100,000; and 3 for anything over 100,000. A solo musician can tour once they pass 5,000 followers.</p>
+      <p>A <code class="ic">RockBand</code> (a subclass of <code class="ic">Band</code>) can tour if it has a record label, <strong>or</strong> if its members' followers add up to more than 10,000. If the band can't tour, its own luxury level is 0. If it can tour, its luxury level is the highest luxury level among its own musicians - unless every single one of them is at level 0, in which case the band still gets level 1 (touring bands don't stay at zero).</p>
+      <p><strong>Example:</strong> a band with no label, made of Alex (3,000 followers) and Jamie (12,000 followers): Jamie alone pushes the combined followers past 10,000, so the band can tour. Jamie's own luxury level is 2 (over 10,000, at or under 100,000), which becomes the band's luxury level too.</p>
+      <pre class="challenge-expected">The Static can tour: true
+The Static luxury level: 2</pre>`,
+      code: "import java.util.ArrayList;\n\nclass Musician {\n    private String name;\n    private double followers;\n\n    public Musician(String name, double followers) {\n        this.name = name;\n        this.followers = followers;\n    }\n\n    public String getName() { return name; }\n    public double getFollowers() { return followers; }\n\n    public boolean canTour() {\n        return followers > 5000;\n    }\n\n    public int getLuxLevel() {\n        // TODO: 0 up to 5000 followers; 1 up to (and including) 10000;\n        //       2 up to (and including) 100000; 3 for anything over 100000.\n        return 0;\n    }\n}\n\nclass Band {\n    protected String bandName;\n    protected ArrayList<Musician> members;\n\n    public Band(String bandName, ArrayList<Musician> members) {\n        this.bandName = bandName;\n        this.members = members;\n    }\n\n    public String getBandName() { return bandName; }\n    public ArrayList<Musician> getMembers() { return members; }\n}\n\nclass RockBand extends Band {\n    private String labelName;\n\n    public RockBand(String bandName, ArrayList<Musician> members, String labelName) {\n        super(bandName, members);\n        this.labelName = labelName;\n    }\n\n    public boolean canTour() {\n        // TODO: true if the band has a record label (non-empty labelName),\n        //       OR if the SUM of all its musicians' followers is over 10000.\n        return false;\n    }\n\n    public int getLuxLevel() {\n        // TODO: if the band cannot tour, luxury level is 0.\n        //       Otherwise, it's the MAXIMUM getLuxLevel() among its musicians,\n        //       or 1 if every musician has luxury level 0.\n        return 0;\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        ArrayList<Musician> members = new ArrayList<>();\n        members.add(new Musician(\"Alex\", 3000));\n        members.add(new Musician(\"Jamie\", 12000));\n\n        RockBand band = new RockBand(\"The Static\", members, \"\");\n        System.out.println(band.getBandName() + \" can tour: \" + band.canTour());\n        System.out.println(band.getBandName() + \" luxury level: \" + band.getLuxLevel());\n    }\n}",
+      output: "The Static can tour: true\nThe Static luxury level: 2"
+    },
+    {
+      id: "studypal-bonus-power",
+      heading: "Challenge: Studying Together",
+      html: `<p><strong>Inspired by:</strong> CS 211 PA4 - Exceptions and Generics (the <code class="ic">StudyPal</code> class and <code class="ic">InvalidAttributeException</code>).</p>
+      <p>When two study pals study together, each one gains power equal to how much power the <strong>other</strong> pal currently has. On top of that: if they live in the <strong>same dorm</strong>, each gets a +2 bonus; if they share the <strong>same major</strong>, each gets a +3 bonus. Both bonuses can apply at once. <code class="ic">setPower()</code> should refuse a negative value by throwing <code class="ic">IllegalArgumentException</code> with the message <code class="ic">"Power cannot be negative: "</code> followed by the bad value.</p>
+      <p><strong>Example:</strong> Elicia and Emily both start at 0 power and share a dorm (but not a major) - each gains the other's power (0) plus the +2 dorm bonus, ending at 2. Two study pals who start at 1 and 5 power and share <em>both</em> dorm and major gain each other's power (1 and 5) plus both bonuses (+2 +3 = +5 each), ending at 1+5+5 = 11 and 5+1+5 = 11.</p>
+      <pre class="challenge-expected">Elicia has 2 power.
+Emily has 2 power.
+Mariam has 11 power.
+Mariam has 11 power.
+Caught: Power cannot be negative: -5</pre>`,
+      code: "class StudyPal {\n    private String name;\n    private int power;\n    private String dorm;\n    private String major;\n\n    public StudyPal(String name, String dorm, String major) {\n        this.name = name;\n        this.power = 0;\n        this.dorm = dorm;\n        this.major = major;\n    }\n\n    public int getPower() { return power; }\n\n    public void setPower(int power) {\n        if (power < 0) {\n            throw new IllegalArgumentException(\"Power cannot be negative: \" + power);\n        }\n        this.power = power;\n    }\n\n    // TODO: implement studyTogether(StudyPal pal):\n    //  - both pals gain power equal to the OTHER pal's CURRENT power\n    //  - if they live in the same dorm, each gets +2 bonus power\n    //  - if they have the same major, each gets +3 bonus power\n    public void studyTogether(StudyPal pal) {\n    }\n\n    public String toString() {\n        return name + \" has \" + power + \" power.\";\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        StudyPal elicia = new StudyPal(\"Elicia\", \"Kennedy Hall\", \"Biology\");\n        StudyPal emily = new StudyPal(\"Emily\", \"Kennedy Hall\", \"English\");\n        elicia.studyTogether(emily);\n        System.out.println(elicia);\n        System.out.println(emily);\n\n        StudyPal mariamA = new StudyPal(\"Mariam\", \"Kennedy Hall\", \"Biology\");\n        StudyPal mariamB = new StudyPal(\"Mariam\", \"Kennedy Hall\", \"Biology\");\n        mariamA.setPower(1);\n        mariamB.setPower(5);\n        mariamA.studyTogether(mariamB);\n        System.out.println(mariamA);\n        System.out.println(mariamB);\n\n        try {\n            elicia.setPower(-5);\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"Caught: \" + e.getMessage());\n        }\n    }\n}",
+      output: "Elicia has 2 power.\nEmily has 2 power.\nMariam has 11 power.\nMariam has 11 power.\nCaught: Power cannot be negative: -5"
+    },
+    {
+      id: "position-compareto",
+      heading: "Challenge: Comparing Board Positions",
+      html: `<p><strong>Inspired by:</strong> CS 211 PA5 - More Generics and Collection Framework (the <code class="ic">Position</code> class, which implements <code class="ic">Comparable&lt;Position&gt;</code>).</p>
+      <p>One <code class="ic">Position</code> is considered greater than another based on <strong>row first</strong>: whichever has the higher row wins, regardless of column. Only when the rows are equal do you compare columns - whichever has the higher column wins. Two positions are equal (return 0) only when both row and column match.</p>
+      <p><strong>Example:</strong> (4, 3) beats (2, 5) because 4 &gt; 2, even though 3 &lt; 5 - the row comparison wins before the column is ever checked. (2, 5) beats (2, 0) because the rows tie, so the columns decide. This example prints <code class="ic">Integer.signum(...)</code> of the result rather than the raw number, since <code class="ic">compareTo()</code> only promises the correct <em>sign</em>, not a specific magnitude.</p>
+      <pre class="challenge-expected">(4, 3) vs (2, 5): 1
+(2, 5) vs (2, 0): 1
+(4, 3) vs (4, 3): 0</pre>`,
+      code: "class Position implements Comparable<Position> {\n    private int row;\n    private int col;\n\n    public Position(int row, int col) {\n        this.row = row;\n        this.col = col;\n    }\n\n    public int getRow() { return row; }\n    public int getCol() { return col; }\n\n    // TODO: implement compareTo so that positions are ordered by row first;\n    // if the rows are equal, order by column. Return 0 if row AND col match.\n    public int compareTo(Position other) {\n        return 0;\n    }\n\n    public String toString() {\n        return \"(\" + row + \", \" + col + \")\";\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Position a = new Position(4, 3);\n        Position b = new Position(2, 5);\n        Position c = new Position(2, 0);\n\n        System.out.println(a + \" vs \" + b + \": \" + Integer.signum(a.compareTo(b)));\n        System.out.println(b + \" vs \" + c + \": \" + Integer.signum(b.compareTo(c)));\n        System.out.println(a + \" vs \" + a + \": \" + a.compareTo(a));\n    }\n}",
+      output: "(4, 3) vs (2, 5): 1\n(2, 5) vs (2, 0): 1\n(4, 3) vs (4, 3): 0"
+    },
+    {
+      id: "holocron-reader",
+      heading: "Challenge: The Holocron Reader",
+      html: `<p><strong>Inspired by:</strong> CS 211 Lab08 - Exception Handling (reading Star-Wars-themed data files and reacting to what's inside them). In the real lab this reads an actual <code class="ic">.txt</code> file; here, the file's lines are simulated as a plain array so the whole thing can run in your browser without a real filesystem.</p>
+      <p>A holocron file can go wrong two ways: it can be completely <strong>empty</strong> (throw <code class="ic">EmptyFileException</code>), or it can contain a <strong>forbidden word</strong> - "Skywalker" or "Jedi" (throw <code class="ic">ForbiddenWordException</code>). Otherwise, reading succeeds and prints a success message.</p>
+      <p><strong>Example:</strong> three files are checked in a row: one empty, one perfectly fine, and one that mentions "the Jedi."</p>
+      <pre class="challenge-expected">Error: holocron_empty.txt file is empty. No knowledge found in the holocron.
+holocron_good.txt file reading completed successfully. The Force is strong with this one.
+Error: Forbidden term detected in file: holocron_forbidden.txt</pre>`,
+      code: "class EmptyFileException extends Exception {\n    public EmptyFileException(String message) { super(message); }\n}\n\nclass ForbiddenWordException extends Exception {\n    public ForbiddenWordException(String message) { super(message); }\n}\n\nclass HolocronReader {\n    private String fileName;\n    private String[] lines;\n\n    public HolocronReader(String fileName, String[] lines) {\n        this.fileName = fileName;\n        this.lines = lines;\n    }\n\n    // TODO: implement readContents():\n    //  - if there are no lines at all, throw EmptyFileException with message:\n    //      fileName + \" file is empty. No knowledge found in the holocron.\"\n    //  - if ANY line contains \"Skywalker\" or \"Jedi\", throw ForbiddenWordException with message:\n    //      \"Forbidden term detected in file: \" + fileName\n    //  - otherwise, print: fileName + \" file reading completed successfully. The Force is strong with this one.\"\n    public void readContents() throws EmptyFileException, ForbiddenWordException {\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        String[][] files = {\n            {},\n            { \"The archive holds ancient lore.\" },\n            { \"Beware the fall of the Jedi.\" }\n        };\n        String[] names = { \"holocron_empty.txt\", \"holocron_good.txt\", \"holocron_forbidden.txt\" };\n\n        for (int i = 0; i < files.length; i++) {\n            HolocronReader reader = new HolocronReader(names[i], files[i]);\n            try {\n                reader.readContents();\n            } catch (EmptyFileException e) {\n                System.out.println(\"Error: \" + e.getMessage());\n            } catch (ForbiddenWordException e) {\n                System.out.println(\"Error: \" + e.getMessage());\n            }\n        }\n    }\n}",
+      output: "Error: holocron_empty.txt file is empty. No knowledge found in the holocron.\nholocron_good.txt file reading completed successfully. The Force is strong with this one.\nError: Forbidden term detected in file: holocron_forbidden.txt"
+    },
+    {
+      id: "chess-piece-points",
+      heading: "Challenge: Chess Piece Symbols and Points",
+      html: `<p><strong>Inspired by:</strong> CS 211 PA5 and PA6 (the <code class="ic">ChessPiece</code> class, <code class="ic">getSymbol()</code> and <code class="ic">getPoints()</code>) - an abstract <code class="ic">GamePiece</code> with a concrete <code class="ic">ChessPiece</code> subclass.</p>
+      <p>Every piece type has a standard point value: Pawn 1, Knight 3, Bishop 3, Rook 5, Queen 9, King 0 (kings aren't captured, so they're not "worth" anything in this count). Every piece also has a one-letter symbol: the first letter of its type - <strong>except</strong> the Knight, which uses <code class="ic">N</code> (since <code class="ic">K</code> is already taken by the King).</p>
+      <p><strong>Example:</strong> printing every piece type's symbol and point value, then totaling them up for one full side (no pawns promoted yet).</p>
+      <pre class="challenge-expected">P (PAWN): 1 points
+N (KNIGHT): 3 points
+B (BISHOP): 3 points
+R (ROOK): 5 points
+Q (QUEEN): 9 points
+K (KING): 0 points
+Total points on one side (no pawns promoted): 21</pre>`,
+      code: "abstract class GamePiece {\n    protected String color;\n    public GamePiece(String color) { this.color = color; }\n    public abstract int getPoints();\n}\n\nclass ChessPiece extends GamePiece {\n    private String type;\n\n    public ChessPiece(String color, String type) {\n        super(color);\n        this.type = type;\n    }\n\n    // TODO: implement getPoints() using standard chess piece values:\n    //   Pawn: 1, Knight: 3, Bishop: 3, Rook: 5, Queen: 9, King: 0 (no points)\n    public int getPoints() {\n        return 0;\n    }\n\n    public String getSymbol() {\n        // TODO: return the piece's one-letter symbol: the first letter of its type,\n        // EXCEPT Knight, which uses \"N\" (since \"K\" is already taken by King).\n        return \"?\";\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        String[] types = { \"PAWN\", \"KNIGHT\", \"BISHOP\", \"ROOK\", \"QUEEN\", \"KING\" };\n        int total = 0;\n        for (String t : types) {\n            ChessPiece p = new ChessPiece(\"WHITE\", t);\n            System.out.println(p.getSymbol() + \" (\" + t + \"): \" + p.getPoints() + \" points\");\n            total += p.getPoints();\n        }\n        System.out.println(\"Total points on one side (no pawns promoted): \" + total);\n    }\n}",
+      output: "P (PAWN): 1 points\nN (KNIGHT): 3 points\nB (BISHOP): 3 points\nR (ROOK): 5 points\nQ (QUEEN): 9 points\nK (KING): 0 points\nTotal points on one side (no pawns promoted): 21"
+    }
+  ]
 }
 
   ]
